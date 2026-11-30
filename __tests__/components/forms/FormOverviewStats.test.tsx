@@ -6,6 +6,16 @@ import { FormOverviewStats } from '@/components/forms/FormOverviewStats';
 const STATS = { responseCount: 12, responseCountThisWeek: 3, completionRate: 62.4 };
 
 describe('FormOverviewStats', () => {
+  // Four cards used to sit three to a row on a laptop screen, leaving the fourth alone underneath.
+  it.each([
+    [7, '@5xl:grid-cols-4'],
+    [null, '@3xl:grid-cols-3'],
+  ])('keeps its cards on one row when there is room (views %s)', (views, columns) => {
+    const { container } = render(<FormOverviewStats stats={STATS} accessLabel="Just you" onOpenAccess={vi.fn()} views={views} />);
+    expect(container.firstElementChild).toHaveClass('@container');
+    expect(container.firstElementChild?.firstElementChild).toHaveClass('grid-cols-1', '@xl:grid-cols-2', columns);
+  });
+
   it('shows the response total, this-week delta and rounded completion rate', () => {
     render(<FormOverviewStats stats={STATS} accessLabel="Just you" onOpenAccess={vi.fn()} />);
 

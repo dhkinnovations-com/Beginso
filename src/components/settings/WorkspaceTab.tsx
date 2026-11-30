@@ -159,7 +159,7 @@ export function WorkspaceTab({ onDirtyChange, scope, onDeleted }: WorkspaceTabPr
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <form onSubmit={handleSubmit((values) => updateMutation.mutate(values))} className="flex flex-col gap-4">
         <Input id="workspace-name" label="Workspace name" error={errors.name?.message} {...register('name')} />
         <Textarea

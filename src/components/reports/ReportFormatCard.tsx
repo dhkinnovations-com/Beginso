@@ -43,7 +43,7 @@ export function ReportFormatCard({ format, title, description, onGenerate, isLoa
         <span className="text-[10px] font-bold leading-none tracking-wide text-(--text-primary)">{tone.label}</span>
       </span>
       <div className="min-w-48 flex-1">
-        <h3 className="bg-body font-semibold text-(--text-primary)">{title}</h3>
+        <h3 className="bg-h5 text-(--text-primary)">{title}</h3>
         <p className="bg-body-sm text-(--text-muted)">{description}</p>
       </div>
       <Button variant="primary" onClick={onGenerate} isLoading={isLoading} disabled={disabled}>

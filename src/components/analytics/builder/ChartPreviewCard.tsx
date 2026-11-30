@@ -37,7 +37,7 @@ export function ChartPreviewCard({ formId, scope, fields, state, onChartType, on
     <Card className="flex flex-col gap-4" aria-label={heading} role="region">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="bg-body font-semibold text-(--text-primary)">{heading}</h3>
+          <h3 className="bg-h5 text-(--text-primary)">{heading}</h3>
           <p className="break-words bg-body-sm text-(--text-muted)">{title || 'Untitled chart'}</p>
         </div>
         {onChartType && (

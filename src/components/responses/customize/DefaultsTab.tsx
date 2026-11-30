@@ -18,7 +18,7 @@ interface DefaultsTabProps {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-(--border-default) p-4">
-      <h3 className="bg-body font-semibold text-(--text-primary)">{title}</h3>
+      <h3 className="bg-h5 text-(--text-primary)">{title}</h3>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
     </section>
   );

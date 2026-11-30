@@ -110,7 +110,7 @@ export function SettingsView({ title, description, tabs, scope, labels, note }: 
       <PageHeader title={title} description={description} />
       {note && <p className="m-0 bg-body-sm text-(--text-muted)">{note}</p>}
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:gap-10 lg:items-start">
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-6 lg:items-start">
       <SettingsTabs activeTab={activeTab} onChange={handleTabChange} dirtyTabs={dirtyTabs} visible={tabs} labels={labels} />
 
       {/* Branding, Tags, Stages and Scoring take the full width; every other tab is a narrow

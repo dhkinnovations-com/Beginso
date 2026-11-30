@@ -83,7 +83,7 @@ describe('List', () => {
     const { container } = render(<LAYOUTS.list {...base} />);
     expect(container.firstElementChild).not.toHaveClass('grid');
     const row = screen.getByRole('heading', { name: /Content Title/ }).closest('div.group')!;
-    expect(row).toHaveClass('py-3.5');
+    expect(row).toHaveClass('py-3');
   });
 
   it('compact density tightens it', () => {

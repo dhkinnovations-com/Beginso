@@ -57,6 +57,8 @@ export interface IResponse {
   answers: ResponseAnswers;
   /** Who submitted: the account email on a signed-in-only form, the address given on a tracked form, null on an open one. */
   respondentEmail?: string | null;
+  /** The picture of the signed-in account that submitted (the Google picture for a Google sign-in); null or absent shows initials. */
+  respondentAvatarUrl?: string | null;
   /** Null for a response with no `stageId` yet (unmigrated real data — the stage migration has
    * not been run against production). `StageBadge` already renders this as "Unknown stage"; any
    * new consumer of `.stage` must not assume it is present (real crash found in manual QA when

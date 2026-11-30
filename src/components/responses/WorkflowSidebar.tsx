@@ -138,7 +138,7 @@ export function WorkflowSidebar({
       )}
 
       <Card className="flex flex-col gap-3">
-        <h3 className="bg-body font-semibold text-(--text-primary)">Response overview</h3>
+        <h3 className="bg-h5 text-(--text-primary)">Response overview</h3>
         <div className={OVERVIEW_ROW}>
           <span id="workflow-stage-label" className={OVERVIEW_LABEL}>Stage</span>
           <Select
@@ -189,7 +189,7 @@ export function WorkflowSidebar({
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h3 className="bg-body font-semibold text-(--text-primary)">Submission details</h3>
+        <h3 className="bg-h5 text-(--text-primary)">Submission details</h3>
         <div className="flex flex-col">
           <div className={META_ROW}>
             <span className={META_LABEL}>

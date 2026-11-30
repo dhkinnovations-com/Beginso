@@ -127,7 +127,7 @@ export function TagManager({ scope, onDirtyChange }: TagManagerProps) {
 
   return (
     // 640px form column (CLAUDE.md — the narrow-column exception for settings forms).
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <form
         className="flex flex-wrap items-start gap-3 max-w-160"
         onSubmit={createForm.handleSubmit((values) => createMutation.mutate(values))}

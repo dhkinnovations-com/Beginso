@@ -18,6 +18,16 @@ describe('describeEventAction', () => {
     expect(describeEventAction(action)).toBe(phrase);
   });
 
+  // The server records these names; the activity list read "form publishChanges this form".
+  it.each([
+    ['form.publish', 'published'],
+    ['form.publishChanges', 'published changes to'],
+    ['form.responses_setup', 'changed the response page of'],
+    ['form.somethingNew', 'form something new'],
+  ])('words %s plainly', (action, phrase) => {
+    expect(describeEventAction(action)).toBe(phrase);
+  });
+
   it('falls back to the action text for unknown actions', () => {
     expect(describeEventAction('form.archived_x')).toBe('form archived x');
     expect(describeEventAction('a_b.c')).toBe('a b c');

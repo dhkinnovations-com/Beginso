@@ -54,9 +54,9 @@ const THEMES: { id: ThemePreference; label: string; icon: React.ReactNode }[] = 
 ];
 
 const LIGHT_STYLES: { id: LightVariant; label: string; hint: string }[] = [
-  { id: 'classic', label: 'Classic', hint: 'The default.' },
+  { id: 'mist', label: 'Mist', hint: 'The default.' },
+  { id: 'classic', label: 'Classic', hint: 'Plain white.' },
   { id: 'paper', label: 'Paper', hint: 'Warm, like paper.' },
-  { id: 'mist', label: 'Mist', hint: 'Cool blue-gray.' },
 ];
 
 const DARK_STYLES: { id: DarkVariant; label: string; hint: string }[] = [
@@ -168,7 +168,7 @@ export function AppearanceTab() {
   const queryClient = useQueryClient();
   const [theme, setTheme] = useState<ThemePreference>('system');
   const [dark, setDark] = useState<DarkVariant>('slate');
-  const [light, setLight] = useState<LightVariant>('classic');
+  const [light, setLight] = useState<LightVariant>('mist');
   const [text, setText] = useState<TextSize>('default');
   // Whether the device is in dark mode right now (and when it changes): with the System theme only the styles for that mode are shown.
   const [deviceDark, setDeviceDark] = useState(false);
@@ -231,7 +231,7 @@ export function AppearanceTab() {
   const darkName = nameOf(DARK_STYLES, dark);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <Section id="appearance-theme" title="Theme" description="Light, dark, or whatever your device uses. Saved to your account, so it follows you to other devices.">
         <div className="flex flex-col items-start gap-2">
           <SegmentedRadio
@@ -249,7 +249,7 @@ export function AppearanceTab() {
       </Section>
 
       {(showLight || showDark) && (
-        <div className="flex flex-col gap-6 rounded-xl border border-(--border-default) p-4">
+        <div className="flex flex-col gap-4 rounded-xl border border-(--border-default) p-4">
           {showLight && (
             <Section
               id="appearance-light"

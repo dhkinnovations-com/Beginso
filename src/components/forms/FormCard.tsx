@@ -34,7 +34,7 @@ export function FormCard({ form, href, menu, maxResponses }: FormCardProps) {
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex items-start gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h3 className="min-w-0 bg-body font-semibold text-(--text-primary)">
+            <h3 className="min-w-0 bg-h5 text-(--text-primary)">
               {/* The link's ::after covers the whole card, so a click anywhere on it opens the form; the ⋮ menu sits above it. */}
               <Link href={href} className="block truncate no-underline after:absolute after:inset-0 after:content-[''] hover:underline">{form.title}</Link>
             </h3>

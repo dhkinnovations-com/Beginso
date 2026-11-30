@@ -143,11 +143,11 @@ export function QuickActionsSkeleton() {
 /** Everything under the Home page header: widget grid, then the forms list beside Quick actions and Recent Activity. */
 export function HomeBodySkeleton() {
   return (
-    <SkeletonRegion label="Loading your home" className="flex flex-col gap-6">
+    <SkeletonRegion label="Loading your home" className="flex flex-col gap-4">
       <DashboardGridSkeleton />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-hidden="true">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-hidden="true">
         <ListCardSkeleton rows={5} />
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <QuickActionsSkeleton />
           <ActivityCardSkeleton />
         </div>
@@ -237,7 +237,7 @@ export function ListBodySkeleton({ rows = 8 }: { rows?: number }) {
 /** Settings: the section list on the left and a short form (avatar, then fields) on the right. */
 export function SettingsBodySkeleton() {
   return (
-    <SkeletonRegion label="Loading settings" className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-10">
+    <SkeletonRegion label="Loading settings" className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
       <div className="flex gap-2 lg:w-60 lg:flex-none lg:flex-col lg:gap-1" aria-hidden="true">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} variant="block" width="100%" height={36} className="block rounded-lg" />

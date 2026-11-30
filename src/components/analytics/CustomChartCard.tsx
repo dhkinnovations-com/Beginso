@@ -55,7 +55,7 @@ export function CustomChartCard({ formId, scope, chart, field, range, canManage,
       <div className="flex items-center gap-2">
         {dragHandle}
         <div className="min-w-0 flex-1">
-          <h3 className="truncate bg-body font-semibold text-(--text-primary)" title={title}>{fieldGone ? 'Question removed' : title}</h3>
+          <h3 className="truncate bg-h5 text-(--text-primary)" title={title}>{fieldGone ? 'Question removed' : title}</h3>
           <p className="truncate bg-caption text-(--text-muted)">
             {fieldGone ? title : CHART_TYPE_LABEL[chart.type]}
             {chart.visibility === 'workspace' && !canManage && chart.ownerName ? ` · shared by ${chart.ownerName}` : ''}

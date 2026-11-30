@@ -29,7 +29,7 @@ export function SharedFormCard({ item }: SharedFormCardProps) {
           <SharedRoleBadge role={item.role} />
         </div>
         <div className="flex flex-1 flex-col gap-1 px-4 pt-3">
-          <h3 className="truncate bg-body font-semibold text-(--text-primary)">{item.title}</h3>
+          <h3 className="truncate bg-h5 text-(--text-primary)">{item.title}</h3>
           <p className="bg-body-sm text-(--text-muted)">
             {item.workspaceName ?? 'Personal'}
             {item.sharedByName && ` · Shared by ${item.sharedByName}`}

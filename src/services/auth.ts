@@ -7,6 +7,7 @@ import {
   reload,
   setPersistence,
   signInWithEmailAndPassword,
+  signInWithEmailLink,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -68,6 +69,14 @@ export const authService = {
     await updateProfile(userCredential.user, { displayName: name });
     await requestVerificationOtp(userCredential.user);
     return { email: userCredential.user.email };
+  },
+
+  /** The one-click link of a form's confirmation email: it proves the address, makes the account if there is none, and signs in. */
+  async signInWithLink(email: string, link: string) {
+    await prepareFirebaseAuth();
+    const { user } = await signInWithEmailLink(auth, email, link);
+    // A new account is named after the address until the person gives a name; an existing one keeps its own.
+    return createBackendSession(user, email.split('@')[0]);
   },
 
   async login(email: string, password: string) {

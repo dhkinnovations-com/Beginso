@@ -42,7 +42,7 @@ export function StepBasics({ formTitle, scope, fields, state, onChange }: StepBa
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <StepSection id="about-chart" title="About the chart" description="Which form it is for, and what it is called on the dashboard.">
       <Select id="chart-form" label="Form" value="form" disabled>
         <option value="form">{formTitle ?? 'This form'}</option>

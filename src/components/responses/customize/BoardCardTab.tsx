@@ -25,7 +25,7 @@ export function BoardCardTab({ draft, onChange, fields, previewRows, previewIsSa
   const { cardTitle, respondentFrom } = draft.values;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <Select
         id="card-title"
         label="Card title"
@@ -42,7 +42,7 @@ export function BoardCardTab({ draft, onChange, fields, previewRows, previewIsSa
 
       <section aria-labelledby="card-preview" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 id="card-preview" className="bg-body font-semibold text-(--text-primary)">Preview</h3>
+          <h3 id="card-preview" className="bg-h5 text-(--text-primary)">Preview</h3>
           <p className="bg-body-sm text-(--text-muted)">
             {previewIsSample ? 'This form has no responses yet, so these are examples. ' : 'Your latest responses. '}
             Everyone who opens this board sees the same cards. A card whose answer is blank shows the respondent instead.

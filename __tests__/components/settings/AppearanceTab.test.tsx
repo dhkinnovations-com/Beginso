@@ -45,7 +45,7 @@ describe('AppearanceTab', () => {
   it('shows System and the default style of the device\'s mode selected when nothing is saved', async () => {
     renderTab();
     expect(screen.getByRole('radio', { name: /^System/ })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: /^Classic/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /^Mist/ })).toHaveAttribute('aria-checked', 'true');
     cleanup();
     device(true);
     renderTab();
@@ -278,24 +278,25 @@ describe('AppearanceTab', () => {
     expect(screen.getByRole('radio', { name: /^Extra large/ })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('the colour swatches are a radio group too: arrows move and choose', () => {
+  it('the colour swatches are a radio group too: Mist is chosen until another is, and arrows move and choose', () => {
     renderTab();
-    fireEvent.keyDown(screen.getByRole('radio', { name: /^Classic/ }), { key: 'ArrowRight' });
-    expect(screen.getByRole('radio', { name: /^Paper/ })).toHaveAttribute('aria-checked', 'true');
-    expect(document.documentElement.getAttribute('data-light')).toBe('paper');
+    expect(screen.getByRole('radio', { name: /^Mist/ })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.keyDown(screen.getByRole('radio', { name: /^Mist/ }), { key: 'ArrowRight' });
+    expect(screen.getByRole('radio', { name: /^Classic/ })).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement.hasAttribute('data-light')).toBe(false);
   });
 
   it('the chosen text size and the chosen colour style have a check mark, not colour alone', () => {
     renderTab();
     expect(screen.getByRole('radio', { name: /^Default/ }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('radio', { name: /^Large/ }).querySelector('svg')).toBeNull();
-    expect(screen.getByRole('radio', { name: /^Classic/ }).querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('radio', { name: /^Mist/ }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('radio', { name: /^Paper/ }).querySelector('svg')).toBeNull();
   });
 
   it('says in words what the theme means right now, naming the colours it will use', () => {
     renderTab();
-    expect(screen.getByText('Follows your device: Classic in light mode, Slate in dark mode.')).toBeInTheDocument();
+    expect(screen.getByText('Follows your device: Mist in light mode, Slate in dark mode.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /^Light/ }));
     fireEvent.click(screen.getByRole('radio', { name: /^Paper/ }));
     expect(screen.getByText('Always light, using Paper.')).toBeInTheDocument();

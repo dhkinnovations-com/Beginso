@@ -102,7 +102,7 @@ export function ChartResponsesDrawer({ isOpen, onClose, formId, scope, chartTitl
                       onClick={() => onOpenResponse(r._id)}
                       className="flex min-h-14 w-full items-center gap-3 rounded-md px-1 py-2 text-left hover:bg-(--surface-hover) focus-visible:outline-2 focus-visible:outline-(--border-focus)"
                     >
-                      <Avatar name={name} size="sm" />
+                      <Avatar name={name} src={r.respondentAvatarUrl ?? undefined} size="sm" />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate bg-body-sm font-medium text-(--text-primary)">{name}</span>
                         <span className="truncate bg-caption text-(--text-muted)">{who.label ? who.email ?? r.reference : r.reference}</span>

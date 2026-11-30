@@ -59,7 +59,7 @@ export function StagesTab({ draft, onChange, personal, workspaceStages }: Stages
     onChange({ ...draft, stages: draft.stages.map((s, i) => (i === index ? { ...s, ...patch } : s)) });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Which stages this form uses" className="flex flex-col gap-3">
         <div className="rounded-xl border border-(--border-default) p-4 has-checked:border-(--action-primary) has-checked:bg-(--accent-soft)">
           <Radio
@@ -87,7 +87,7 @@ export function StagesTab({ draft, onChange, personal, workspaceStages }: Stages
       {own && (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <h3 className="bg-body font-semibold text-(--text-primary)">Stages of this form, left to right</h3>
+            <h3 className="bg-h5 text-(--text-primary)">Stages of this form, left to right</h3>
             <p className="bg-body-sm text-(--text-muted)">
               &ldquo;Counts as&rdquo; keeps counts and charts working across forms. Responses already in this form move to the first stage that counts the same way.
             </p>

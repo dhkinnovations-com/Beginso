@@ -134,7 +134,7 @@ function DrawerErrorState({
         <Icon size={24} aria-hidden="true" />
       </span>
       <div className="space-y-1">
-        <h3 className="bg-body font-semibold text-(--text-primary)">{heading}</h3>
+        <h3 className="bg-h5 text-(--text-primary)">{heading}</h3>
         <p className="max-w-[42ch] bg-body-sm text-(--text-muted)">{body}</p>
       </div>
       <div className="flex items-center gap-2 pt-1">
@@ -455,7 +455,7 @@ export function ResponseDrawer({
     // Full screen, 1024px and up: the same two columns as the drawer - the response card takes the width, the overview sits beside it.
     if (isDesktop) {
       return (
-        <div className="grid w-full items-start gap-6 grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
+        <div className="grid w-full items-start gap-4 grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
           {card}
           {renderSidebar(r)}
         </div>
