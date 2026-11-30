@@ -156,7 +156,7 @@ export function AppShell({
             // of scrolling inside its own `overflow-x: auto` wrapper. Fixed once here (every page
             // routes through this single `<main>`), not per page.
             "flex-1 min-w-0 flex flex-col gap-4 w-full mx-auto",
-            "px-4 pt-6 pb-16 md:px-6 md:pt-8 focus:outline-none",
+            "px-4 pt-4 pb-16 md:px-6 md:pt-5 focus:outline-none",
             flush ? "lg:gap-0 lg:p-0" : "max-w-[2400px] min-[160rem]:max-w-[3600px] xl:px-8",
             contentClassName
           )}

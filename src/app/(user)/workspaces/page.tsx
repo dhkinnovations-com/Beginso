@@ -142,7 +142,7 @@ export default function WorkspacesPage() {
                   <Link href={`/w/${workspace.slug}`} className="flex items-start gap-3 no-underline">
                     <WorkspaceLogo logo={workspace.logo} />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <h3 className="bg-body line-clamp-2 break-words font-semibold text-(--text-primary)">{workspace.name}</h3>
+                      <h3 className="bg-h5 line-clamp-2 break-words text-(--text-primary)">{workspace.name}</h3>
                       {typeof workspace.memberCount === 'number' && (
                         <p className="bg-caption text-(--text-muted)">
                           {workspace.memberCount} member{workspace.memberCount !== 1 ? 's' : ''}

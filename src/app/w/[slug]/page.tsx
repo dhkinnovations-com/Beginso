@@ -169,7 +169,7 @@ export default function WorkspaceHomePage() {
             <Card className="flex flex-col gap-4">
               <div className="flex items-center gap-2 pb-2 border-b border-(--border-default)">
                 <Clock size={14} className="text-(--text-muted)" />
-                <h3 className="bg-body font-semibold text-(--text-primary)">Recent forms</h3>
+                <h3 className="bg-h5 text-(--text-primary)">Recent forms</h3>
               </div>
               <div className="flex flex-col gap-3">
                 {forms.slice(0, 5).map((f) => (
@@ -204,7 +204,7 @@ export default function WorkspaceHomePage() {
 
             <Card className="flex flex-col gap-4">
               <div className="pb-2 border-b border-(--border-default)">
-                <h3 className="bg-body font-semibold text-(--text-primary)">Recent Activity</h3>
+                <h3 className="bg-h5 text-(--text-primary)">Recent Activity</h3>
               </div>
               {activity.isLoading ? (
                 <Skeleton variant="text" width="100%" height={44} />

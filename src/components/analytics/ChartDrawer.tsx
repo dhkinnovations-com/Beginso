@@ -83,7 +83,7 @@ function Step({ n, title, hint, children }: { n: number; title: string; hint?: s
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h3 className="flex items-center gap-2 bg-body font-semibold text-(--text-primary)">
+        <h3 className="flex items-center gap-2 bg-h5 text-(--text-primary)">
           <span className="inline-flex size-5 items-center justify-center rounded-full bg-(--action-primary) text-xs text-white" aria-hidden="true">
             {n}
           </span>
@@ -158,7 +158,7 @@ function ChartDrawerForm({ editing, onClose, formId, scope, fields, range, canSh
 
   return (
     <form
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-4"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -168,7 +168,7 @@ function ChartDrawerForm({ editing, onClose, formId, scope, fields, range, canSh
       {/* The preview is a compact confirmation, not the page: capped width, pinned while the controls scroll. */}
       <section aria-label="Live preview" className="z-10 flex flex-col gap-2 rounded-2xl border border-(--border-default) bg-(--bg-subtle) p-4 md:sticky md:top-0">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="min-w-0 truncate bg-body font-semibold text-(--text-primary)">{def.title}</h3>
+          <h3 className="min-w-0 truncate bg-h5 text-(--text-primary)">{def.title}</h3>
           <span className="bg-overline flex-none text-(--text-muted)">Live preview</span>
         </div>
         <div aria-live="polite" className="mx-auto w-full max-w-sm rounded-xl bg-(--surface-card) p-3">

@@ -103,13 +103,13 @@ export function ChartFullScreen({ isOpen, chart, field, formId, scope, range, on
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 p-4 md:px-8 md:py-6">
+      <div className="flex flex-col gap-4 p-4 md:px-8 md:py-6">
         <DateRangeFilter />
         <div ref={chartRef} className="rounded-lg border border-(--border-default) bg-(--surface-card) p-4">
           <ChartBody def={chart} field={field} query={query} onSelect={onSelect} height={380} skeletonHeight={380} />
         </div>
         <section aria-labelledby="chart-fs-data" className="flex flex-col gap-2">
-          <h3 id="chart-fs-data" className="bg-body font-semibold text-(--text-primary)">Data behind this chart</h3>
+          <h3 id="chart-fs-data" className="bg-h5 text-(--text-primary)">Data behind this chart</h3>
           {avg && <p className="bg-body-sm text-(--text-secondary)">Average {formatMean(avg.mean)} from {avg.n.toLocaleString()} responses.</p>}
           <Table<Row>
             columns={[

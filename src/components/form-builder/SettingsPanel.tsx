@@ -32,21 +32,21 @@ export interface SettingsPanelProps {
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="bg-h5 font-semibold text-(--text-primary)">{title}</h2>
-      <div className="flex flex-col divide-y divide-(--border-default) rounded-xl border border-(--border-default) bg-(--surface-card) shadow-(--shadow-sm)">{children}</div>
+    <section className="rounded-xl border border-(--border-default) bg-(--surface-card) px-4 shadow-(--shadow-sm) sm:px-5">
+      <h3 className="pt-4 bg-h4 text-(--text-primary)">{title}</h3>
+      <div className="flex flex-col divide-y divide-(--border-subtle)">{children}</div>
     </section>
   );
 }
 
 /** One setting: its name and a line of help on the left, the control on the right (under them on a phone); `children` is what opens below it. */
-function Row({ label, description, control, children }: { label: string; description: string; control?: React.ReactNode; children?: React.ReactNode }) {
+function Row({ label, description, control, children }: { label: string; description?: string; control?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 p-4 sm:p-5">
+    <div className="flex flex-col gap-2 py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
-          <p className="bg-body font-medium text-(--text-primary)">{label}</p>
-          <p className="bg-body-sm text-(--text-muted)">{description}</p>
+          <p className="bg-body font-semibold text-(--text-primary)">{label}</p>
+          {description && <p className="bg-body-sm text-(--text-muted)">{description}</p>}
         </div>
         {control}
       </div>
@@ -97,46 +97,38 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
   return (
     // Each group is a card of rows (name and help on the left, the control on the right). From 1024px the groups sit in two columns:
     // who can respond and its limits on the left, what happens after and protection on the right.
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       {/* The Settings tab's own, first section — Share & Embed sits below it, same heading level and size. */}
       <div>
-        <h2 className="bg-h4 font-bold text-(--text-primary)">Settings</h2>
-        <p className="bg-body text-(--text-muted) mt-1">Control who can respond and how this form behaves.</p>
+        <h2 className="bg-h2 text-(--text-primary)">Settings</h2>
+        <p className="bg-body text-(--text-muted)">Control who can respond and how this form behaves.</p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Group title="Responses">
         {/* Plain-language access mode. A form with no stored value is
             Mode 1 (open) — that is what every pre-V2 form is. The new-form default is the backend's call
             to make; this control only reads and writes `settings.accessMode`. */}
-        <Row
-          label="Who can respond"
-          description="Choose who is allowed to submit this form."
-          control={
-            /* A form stored as the old "login" mode is the same gate as "tracked" (the server reads it that way), so it shows as that. */
-            <div className="w-full sm:w-64">
-              <Select
-                id="access-mode"
-                aria-label="Who can respond"
-                value={settings.accessMode === 'tracked' || settings.accessMode === 'login' ? 'tracked' : 'open'}
-                onChange={(e) => onUpdate({ accessMode: e.target.value as AccessMode })}
-              >
-                <option value="open">Anyone with the link</option>
-                <option value="tracked">Anyone with a verified email</option>
-              </Select>
-            </div>
-          }
-        >
+        <Row label="Who can respond">
+          {/* A form stored as the old "login" mode is the same gate as "tracked" (the server reads it that way), so it shows as that. */}
+          <Select
+            id="access-mode"
+            aria-label="Who can respond"
+            value={settings.accessMode === 'tracked' || settings.accessMode === 'login' ? 'tracked' : 'open'}
+            onChange={(e) => onUpdate({ accessMode: e.target.value as AccessMode })}
+          >
+            <option value="open">Anyone with the link</option>
+            <option value="tracked">Anyone with a verified email</option>
+          </Select>
           {(settings.accessMode ?? 'open') === 'open' ? (
             <p className="bg-caption text-(--text-muted)">No email and no tracking: the quickest way for people to respond.</p>
           ) : (
             <>
               <p className="bg-caption text-(--text-muted)">
-                Before the form starts, people confirm their email with a 6-digit code we send them, or continue with Google. You see who
-                responded, and they can find their submission again. The emails never contain their answers.
+                People confirm their email with a 6-digit code we send them, or continue with Google. The emails never contain their answers.
               </p>
               <Alert variant="info" title="Fewer people may finish">
-                Asking for a verified email adds a step. Use it when you need to know who responded, not for a quick public poll.
+                Checking the email adds a step.
               </Alert>
             </>
           )}
@@ -201,7 +193,7 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
         </Row>
       </Group>
 
-      <div className="flex min-w-0 flex-col gap-8">
+      <div className="flex min-w-0 flex-col gap-5">
       <Group title="After submission">
         <Row label="Success message" description="Shown to respondents after they submit.">
           <textarea

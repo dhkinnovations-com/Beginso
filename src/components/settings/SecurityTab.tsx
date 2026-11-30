@@ -24,7 +24,7 @@ export function SecurityTab() {
   });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         <h3 className="bg-h5 font-bold text-(--text-primary)">Account security</h3>
 

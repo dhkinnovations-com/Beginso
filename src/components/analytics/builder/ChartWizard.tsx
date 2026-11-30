@@ -111,7 +111,7 @@ export function ChartWizard({ formId, chartId }: { formId: string; chartId?: str
 
   if (!form || !state || !scope || (chartId && !existing && !edited)) {
     return (
-      <div className="flex flex-col gap-6" role="status" aria-label="Loading the chart builder">
+      <div className="flex flex-col gap-4" role="status" aria-label="Loading the chart builder">
         <Skeleton variant="title" width={200} height={28} />
         <Skeleton variant="block" height={320} className="w-full rounded-xl" />
       </div>
@@ -151,7 +151,7 @@ export function ChartWizard({ formId, chartId }: { formId: string; chartId?: str
   const last = step === STEP_IDS.length - 1;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <Button variant="ghost" size="small" aria-label={step === 0 ? 'Leave the chart builder' : 'Back to the previous step'} onClick={goBack} className="mt-1 shrink-0">
           <ArrowLeft size={18} aria-hidden="true" />
@@ -163,7 +163,7 @@ export function ChartWizard({ formId, chartId }: { formId: string; chartId?: str
       {id !== 'kind' && <WizardSteps steps={steps} current={step} onGoTo={(i) => { setNotice(null); setStep(i); }} />}
 
       {id === 'kind' ? (
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
           <h2 ref={heading} tabIndex={-1} className="bg-h4 font-bold text-(--text-primary) outline-none">
             {head.step}
           </h2>
@@ -195,7 +195,7 @@ export function ChartWizard({ formId, chartId }: { formId: string; chartId?: str
         </div>
       ) : (
         <>
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
             <Card className="flex min-w-0 flex-col gap-5 p-5 md:p-6">
               <header className="flex flex-col gap-1">
                 <h2 ref={heading} tabIndex={-1} className="bg-h4 font-bold text-(--text-primary) outline-none">

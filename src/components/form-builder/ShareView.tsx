@@ -152,12 +152,12 @@ export function ShareView({ formId, embedded = false, onOpenPublish, onOpenSetti
         : [{ label: 'Shared with me', href: '/shared' }, { label: form.title, href: `/forms/${formId}/overview` }, { label: 'Share & Embed' }];
 
   return (
-    <div className="flex flex-col gap-6 animate-fade-in">
+    <div className="flex flex-col gap-4 animate-fade-in">
       {embedded ? (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="bg-h4 font-bold text-(--text-primary)">Share &amp; Embed</h2>
-            <p className="bg-body text-(--text-muted) mt-1">Distribute this form. Responses, notes and analytics are never exposed by anything here.</p>
+            <h2 className="bg-h2 text-(--text-primary)">Share &amp; Embed</h2>
+            <p className="bg-body text-(--text-muted)">Distribute this form. Responses, notes and analytics are never exposed by anything here.</p>
           </div>
           <StatusBadge variant={form.status}>{STATUS_LABEL[form.status]}</StatusBadge>
         </div>
@@ -190,8 +190,8 @@ export function ShareView({ formId, embedded = false, onOpenPublish, onOpenSetti
         </Alert>
       )}
 
-      <div className="flex flex-col gap-6">
-        <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <div className="flex flex-col gap-4">
+        <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <h2 className="bg-h5 font-semibold">Public link</h2>
             <div className="flex flex-wrap items-end gap-2">

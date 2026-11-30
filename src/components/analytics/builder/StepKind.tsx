@@ -46,7 +46,7 @@ interface StepKindProps {
 /** Step 1: Simple chart or Drill-down chart, each a card with a picture; Continue on a card chooses it and goes on. */
 export function StepKind({ value, onChange, onContinue }: StepKindProps) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label="Chart type" className="grid gap-5 md:grid-cols-2">
         {OPTIONS.map((o) => {
           const selected = value === o.id;
@@ -110,7 +110,7 @@ export function StepKind({ value, onChange, onContinue }: StepKindProps) {
       </div>
 
       <section aria-labelledby="how-it-works" className="rounded-2xl border border-(--border-default) bg-(--bg-subtle) p-4">
-        <h3 id="how-it-works" className="bg-body font-semibold text-(--text-primary)">
+        <h3 id="how-it-works" className="bg-h5 text-(--text-primary)">
           How it works
         </h3>
         <ol className="m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">

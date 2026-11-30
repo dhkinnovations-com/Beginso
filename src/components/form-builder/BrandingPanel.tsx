@@ -344,7 +344,7 @@ export function BrandingPanel({ branding, onUpdate, layout, formId, onPickImage,
     // content. `container-type: inline-size` below forbids exactly that (containment explicitly
     // decouples a container's size from its children), so the two together created a circular
     // dependency that collapsed the whole panel to near-zero width — a real regression caught live.
-    <div className="branding-panel-shell @container w-full flex flex-col gap-6">
+    <div className="branding-panel-shell @container w-full flex flex-col gap-4">
       {showHeading && (
         <div>
           <h2 className="bg-h4 font-bold text-(--text-primary)">Branding</h2>
@@ -361,7 +361,7 @@ export function BrandingPanel({ branding, onUpdate, layout, formId, onPickImage,
           though Settings' actual column is still only 440px, causing the exact overflow this was
           built to fix (real bug found via live mobile testing — the fixed two-column layout with
           no breakpoint at all forced the whole page to scroll horizontally). */}
-      <div className="flex flex-col gap-6 @3xl:flex-row @3xl:items-start">
+      <div className="flex flex-col gap-4 @3xl:flex-row @3xl:items-start">
         <div className="flex min-w-0 flex-col gap-4 @3xl:w-1/3 @3xl:max-w-120 @3xl:shrink-0">
           <PanelCard label="Primary colour" description="Used for buttons, links and highlights.">
             <div className="flex items-center gap-2">

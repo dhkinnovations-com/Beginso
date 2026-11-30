@@ -89,7 +89,7 @@ export function DrillPreviewCard({ formId, scope, fields, state, heading = 'Inte
   return (
     <Card className="flex flex-col gap-4" aria-label={single ? `Level ${level + 1} preview` : heading} role="region">
       <div className="min-w-0">
-        <h3 className="bg-body font-semibold text-(--text-primary)">{single ? `Level ${level + 1} preview` : heading}</h3>
+        <h3 className="bg-h5 text-(--text-primary)">{single ? `Level ${level + 1} preview` : heading}</h3>
         <p className="break-words bg-body-sm text-(--text-muted)">{title || 'Untitled chart'}</p>
       </div>
       {single ? (

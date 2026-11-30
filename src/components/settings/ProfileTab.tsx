@@ -88,7 +88,7 @@ export function ProfileTab({ onDirtyChange }: ProfileTabProps) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <AvatarUploader name={profile.name} avatarUrl={profile.avatarUrl} />
 
       <form onSubmit={handleSubmit((values) => updateNameMutation.mutate(values.name))} className="flex flex-col gap-4">

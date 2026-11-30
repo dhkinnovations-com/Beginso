@@ -212,7 +212,7 @@ export default function BuilderPageShell() {
                   // Settings: the tab's own content, first and at the top. Share & Embed lives below it — a form's
                   // settings are what someone comes to this tab for; distribution is secondary once a form is live.
                   // Reviewers cannot share, so they get only Settings. It scrolls with the page like any other.
-                  <div className={`flex flex-col gap-12 ${tabPadding}`}>
+                  <div className={`flex flex-col gap-8 ${tabPadding}`}>
                     <div ref={settingsTopRef} className="scroll-mt-24">
                       <SettingsPanel settings={settings} onUpdate={setSettings} />
                     </div>

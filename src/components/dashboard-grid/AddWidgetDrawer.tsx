@@ -43,7 +43,7 @@ const ALL = Array.from({ length: 20 }, (_, i) => (i + 1) as KpiVariant).filter((
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-2 bg-body font-semibold text-(--text-primary)">
+      <h3 className="flex items-center gap-2 bg-h5 text-(--text-primary)">
         <span className="inline-flex size-5 items-center justify-center rounded-full bg-(--action-primary) text-xs text-white">{n}</span>
         {title}
       </h3>

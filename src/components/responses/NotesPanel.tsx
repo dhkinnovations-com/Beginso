@@ -136,7 +136,7 @@ export function NotesPanel({ responseId, scope, workspaceName, currentUserId, ca
       <div className="flex items-start gap-2">
         <Lock size={15} className="mt-0.5 shrink-0 text-(--text-muted)" aria-hidden="true" />
         <div>
-          <h3 className="bg-body font-semibold text-(--text-primary)">Internal notes</h3>
+          <h3 className="bg-h5 text-(--text-primary)">Internal notes</h3>
           {/* No max-w cap — this is a short caption, not long-form prose, and the 65ch cap was
               forcing an unnecessarily narrow wrap on what should read as one flowing sentence
               across the card's actual width. */}

@@ -103,7 +103,7 @@ export function ActivityFeed({ events, avatarOf, emptyTitle, emptyDescription, e
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {groups.map((group) => (
         <section key={group.label} aria-label={group.label}>
           <h2 className="bg-caption font-semibold uppercase tracking-wide text-(--text-muted) mb-2">{group.label}</h2>

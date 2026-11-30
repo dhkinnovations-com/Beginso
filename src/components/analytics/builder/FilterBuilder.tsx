@@ -165,7 +165,7 @@ export function FilterBuilder({ fields, scope, filters, onChange }: FilterBuilde
   return (
     <section aria-labelledby="chart-filters-heading" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 id="chart-filters-heading" className="bg-body font-semibold text-(--text-primary)">
+        <h3 id="chart-filters-heading" className="bg-h5 text-(--text-primary)">
           Filters <span className="font-normal text-(--text-muted)">(optional)</span>
         </h3>
         {count > 0 && (

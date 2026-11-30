@@ -196,14 +196,14 @@
 .bg-form-type {
   --text-display: 700 36px/44px var(--bg-font-sans);
   --text-h1:      700 30px/38px var(--bg-font-sans);
-  --text-h2:      700 24px/32px var(--bg-font-sans);
-  --text-h3:      600 20px/28px var(--bg-font-sans);
-  --text-h4:      600 17px/24px var(--bg-font-sans);
-  --text-h5:      600 15px/22px var(--bg-font-sans);
+  --text-h2:      700 26px/34px var(--bg-font-sans);
+  --text-h3:      700 21px/28px var(--bg-font-sans);
+  --text-h4:      700 18px/26px var(--bg-font-sans);
+  --text-h5:      700 16px/24px var(--bg-font-sans);
   --text-body-lg: 400 15px/22px var(--bg-font-sans);
-  --text-body:    400 13px/20px var(--bg-font-sans);
-  --text-body-sm: 400 12px/18px var(--bg-font-sans);
-  --text-caption: 400 11px/16px var(--bg-font-sans);
+  --text-body:    400 14px/21px var(--bg-font-sans);
+  --text-body-sm: 400 13px/19px var(--bg-font-sans);
+  --text-caption: 400 12px/17px var(--bg-font-sans);
   --text-button:  500 13px/20px var(--bg-font-sans);
 }
 
@@ -541,9 +541,9 @@ body {
 @media (max-width: 767px) {
   .bg-display { font-size: 28px; line-height: 34px; }
   .bg-h1 { font-size: 24px; line-height: 30px; }
-  .bg-h2 { font-size: 20px; line-height: 26px; }
-  .bg-h3 { font-size: 18px; line-height: 24px; }
-  .bg-h4 { font-size: 16px; line-height: 22px; }
+  .bg-h2 { font-size: 22px; line-height: 28px; }
+  .bg-h3 { font-size: 19px; line-height: 25px; }
+  .bg-h4 { font-size: 17px; line-height: 24px; }
 }
 
 /* ==========================================================================
@@ -706,7 +706,7 @@ body {
 .bg-field { display: flex; flex-direction: column; gap: var(--space-2); }
 
 .bg-label {
-  font: 500 13px/20px var(--bg-font-sans);
+  font: 600 13px/20px var(--bg-font-sans);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -1118,7 +1118,7 @@ body {
   padding: var(--space-4) var(--space-4) 0;
 }
 .bg-card-pad > .bg-card-head { padding: 0; }
-.bg-card-head h3 { font: 600 13px/20px var(--bg-font-sans); }
+.bg-card-head h3 { font: var(--text-h5); }
 .bg-card-head p { font: var(--text-body-sm); color: var(--text-muted); margin-top: 2px; }
 .bg-card-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 .bg-card-foot {
