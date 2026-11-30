@@ -89,6 +89,21 @@ function scrollFormToTop() {
   document.querySelector('.split-form')?.scrollTo?.({ top: 0, behavior: 'smooth' });
 }
 
+export const FORM_CHANGED_MESSAGE =
+  'This form was updated while you were filling it in. It now shows the latest questions, and your answers are kept. Please check them and submit again.';
+
+/**
+ * True when the server refused an answer in a way this page could not have caused with the questions it is showing: it names a question
+ * the page does not have, requires one the page shows as optional, or refuses a choice the page itself offered.
+ */
+function formHasChanged(error: SubmitFieldError, fields: FormField[]): boolean {
+  if (!error.fieldId) return false;
+  const field = fields.find((f) => f.fieldId === error.fieldId);
+  if (!field) return true;
+  if (!field.required && /" is required\.$/.test(error.message)) return true;
+  return /is not a valid option for/.test(error.message);
+}
+
 export function PublicFormShell({ schema, slug, previewMode: previewProp, onTestSubmit, search = '' }: PublicFormShellProps) {
   const router = useRouter();
   const embedOpts = useMemo(() => parseEmbedOptions(search), [search]);
@@ -352,6 +367,15 @@ export function PublicFormShell({ schema, slug, previewMode: previewProp, onTest
         setSubmitError(MID_FILL_COPY.gone);
       } else if (result.code === 'UNCONFIRMED') {
         setSubmitError('We could not confirm that your response was received. Please check your connection and try again.');
+      } else if (result.status === 422 && result.fieldErrors?.some((e) => formHasChanged(e, schema.fields))) {
+        // The owner changed the form after this page was opened, so the answers were judged by questions this page does not show. Fetch the
+        // latest ones; what was typed stays (it lives in this page, and in the browser's draft).
+        router.refresh();
+        setShowReview(false);
+        setCurrentPageIndex(0);
+        setQuestionIndex(0);
+        scrollFormToTop();
+        setSubmitError(FORM_CHANGED_MESSAGE);
       } else if (result.status === 422 && result.fieldErrors?.length && applyServerFieldErrors(result.fieldErrors)) {
         // handled: each message sits on its own field and focus is moving there
       } else if (accessMode === 'tracked' && (result.code === 'EMAIL_NOT_VERIFIED' || result.code === 'LOGIN_REQUIRED')) {

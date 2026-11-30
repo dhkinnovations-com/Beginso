@@ -7,7 +7,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+const refresh = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: vi.fn(), refresh }), useSearchParams: () => new URLSearchParams() }));
 // The sign-in gate embeds the real login form, which reaches for Firebase.
 vi.mock('@/lib/firebase', () => ({ auth: {} }));
 vi.mock('firebase/auth', () => ({ signOut: vi.fn(), GoogleAuthProvider: vi.fn(), signInWithPopup: vi.fn() }));
@@ -56,6 +57,7 @@ const twoPage = (): PublicFormSchema =>
 
 beforeEach(() => {
   push.mockReset();
+  refresh.mockReset();
   svc.recordView.mockReset();
   svc.submitForm.mockReset().mockResolvedValue({ ok: true, status: 200 });
   svc.getSubmitTicket.mockReset().mockResolvedValue({ ticket: 'tkt', expiresInSeconds: 120 });
@@ -621,6 +623,34 @@ describe('PublicFormShell: field errors are shown, announced and focused (QA A5-
     await userEvent.type(screen.getByLabelText(/Name/), 'Asha');
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Phone is invalid/);
+  });
+
+  describe('a form changed after the page was opened', () => {
+    const refused = (fieldError: { field: string; fieldId: string; message: string }) => ({ ok: false, status: 422, message: 'Validation failed', fieldErrors: [fieldError] });
+    const send = async (result: unknown) => {
+      svc.submitForm.mockResolvedValue(result);
+      render(<PublicFormShell schema={schema()} slug="s" />);
+      await userEvent.type(screen.getByLabelText(/Name/), 'Asha');
+      await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    };
+
+    it.each([
+      ['a question this page does not have', { field: 'City', fieldId: 'new-city', message: 'Field "City" is required.' }],
+      ['a question that was made required', { field: 'Note', fieldId: 'note', message: 'Field "Note" is required.' }],
+      ['a choice that is no longer offered', { field: 'Note', fieldId: 'note', message: 'Value "A" is not a valid option for field "Note". Valid options: B' }],
+    ])('for %s: loads the latest questions, keeps the answers and says what to do', async (_what, fieldError) => {
+      await send(refused(fieldError));
+      expect(await screen.findByRole('alert')).toHaveTextContent('This form was updated while you were filling it in.');
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(screen.getByLabelText(/Name/)).toHaveValue('Asha');
+      expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
+    });
+
+    it('is not assumed for an ordinary refused answer, which stays on its question', async () => {
+      await send(refused({ field: 'Name', fieldId: 'name', message: 'Field "Name" must be at least 10 characters.' }));
+      expect(await screen.findByText('Field "Name" must be at least 10 characters.')).toBeInTheDocument();
+      expect(refresh).not.toHaveBeenCalled();
+    });
   });
 
   describe('two questions with the same label', () => {
