@@ -45,6 +45,7 @@ test('Light, Paper and Extra large: applied at once, saved, and in place before 
   await install(context);
   await context.addInitScript(recordAttributeChanges);
   await openAppearance(page);
+  expect(await html(page), 'Mist is the light style until another is chosen').toMatchObject({ light: 'mist', page: '#ECF0F6' });
 
   await page.getByRole('radio', { name: /^Light/ }).click();
   await page.getByRole('radio', { name: /^Paper/ }).click();

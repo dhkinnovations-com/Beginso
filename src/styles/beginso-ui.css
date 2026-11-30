@@ -1214,7 +1214,14 @@ body {
    11. TABLE
    ========================================================================== */
 
-.bg-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* A table is a card of its own (white on the tinted Mist page); inside a card it already has that frame. */
+.bg-table-wrap {
+  width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--bg-radius-lg);
+}
+.bg-card .bg-table-wrap { background-color: transparent; border: 0; border-radius: 0; }
 
 .bg-table { width: 100%; border-collapse: collapse; font: var(--text-body-sm); }
 .bg-table th {
@@ -1261,6 +1268,8 @@ body {
 
 /* Below 640px, opt a table into a stacked card layout with data-label. */
 @media (max-width: 639px) {
+  /* stacked rows are each a card already */
+  .bg-table-wrap:has(> .bg-table-stack) { background-color: transparent; border: 0; border-radius: 0; }
   .bg-table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .bg-table-stack, .bg-table-stack tbody, .bg-table-stack tr, .bg-table-stack td { display: block; width: 100%; }
   .bg-table-stack tr {

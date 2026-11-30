@@ -46,7 +46,7 @@ export function readDarkVariant(): DarkVariant {
 
 export function readLightVariant(): LightVariant {
   const v = read(LIGHT_VARIANT_KEY);
-  return isLightVariant(v) ? v : 'classic';
+  return isLightVariant(v) ? v : 'mist';
 }
 
 export function readTextSize(): TextSize {
