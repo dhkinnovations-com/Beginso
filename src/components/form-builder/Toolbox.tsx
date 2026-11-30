@@ -128,7 +128,7 @@ export function Toolbox({ onAdd }: ToolboxProps) {
     // the top bar and the tabs strip (52px + 48px); below that, a floating rail.
     <aside className="sticky top-16 hidden w-16 shrink-0 flex-col gap-4 self-start rounded-xl border border-(--border-default) bg-(--surface-card) p-2 max-h-[calc(100vh-5rem)] overflow-y-auto sm:flex lg:top-25 lg:h-[calc(100dvh-6.25rem)] lg:max-h-none lg:w-60 lg:gap-3 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:p-3 scrollbar-none [&::-webkit-scrollbar]:hidden">
       <div className="hidden lg:block">
-        <h3 className="bg-body font-bold text-(--text-primary) tracking-tight">Add fields</h3>
+        <h3 className="bg-h5 text-(--text-primary) tracking-tight">Add fields</h3>
         <p className="bg-caption mt-0.5 text-(--text-muted)">Click or drag onto the form.</p>
       </div>
 

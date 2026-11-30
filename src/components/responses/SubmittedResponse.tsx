@@ -53,7 +53,7 @@ export function SubmittedResponse({ sr, responseId, scope, loading = false, canS
     <section aria-label="Submitted response" className="@container min-w-0 self-start rounded-lg border border-(--border-default) bg-(--surface-card)" data-layout={layout}>
       <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-lg border-b border-(--border-subtle) bg-(--surface-card) px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <h3 className="bg-body font-semibold text-(--text-primary)">Submitted response</h3>
+          <h3 className="bg-h5 text-(--text-primary)">Submitted response</h3>
           <p className="mt-0.5 bg-body-sm text-(--text-muted)">
             {loading || arranged.total === 0 ? 'All answers provided by the respondent.' : `${arranged.answered} of ${arranged.total} answered`}
           </p>

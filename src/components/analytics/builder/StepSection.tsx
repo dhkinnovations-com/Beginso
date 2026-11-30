@@ -5,7 +5,7 @@ export function StepSection({ title, description, children, id }: { title: strin
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 border-t border-(--border-subtle) pt-6 first:border-0 first:pt-0">
       <header className="flex flex-col gap-0.5">
-        <h3 id={id} className="bg-body font-semibold text-(--text-primary)">
+        <h3 id={id} className="bg-h5 text-(--text-primary)">
           {title}
         </h3>
         {description && <p className="bg-body-sm text-(--text-muted)">{description}</p>}

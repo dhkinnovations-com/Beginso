@@ -231,7 +231,7 @@ export function AppearanceTab() {
   const darkName = nameOf(DARK_STYLES, dark);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <Section id="appearance-theme" title="Theme" description="Light, dark, or whatever your device uses. Saved to your account, so it follows you to other devices.">
         <div className="flex flex-col items-start gap-2">
           <SegmentedRadio
@@ -249,7 +249,7 @@ export function AppearanceTab() {
       </Section>
 
       {(showLight || showDark) && (
-        <div className="flex flex-col gap-6 rounded-xl border border-(--border-default) p-4">
+        <div className="flex flex-col gap-4 rounded-xl border border-(--border-default) p-4">
           {showLight && (
             <Section
               id="appearance-light"

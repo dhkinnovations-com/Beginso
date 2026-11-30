@@ -87,10 +87,10 @@ export function ColumnsTab({ draft, onChange, fields, previewRows, previewIsSamp
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <section aria-labelledby="cols-shown" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 id="cols-shown" className="bg-body font-semibold text-(--text-primary)">Shown in the table, left to right</h3>
+          <h3 id="cols-shown" className="bg-h5 text-(--text-primary)">Shown in the table, left to right</h3>
           <p className="bg-body-sm text-(--text-muted)">Drag a column by its handle to move it. The first column stays in view when the table scrolls sideways, and it carries the person&apos;s picture.</p>
         </div>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -112,7 +112,7 @@ export function ColumnsTab({ draft, onChange, fields, previewRows, previewIsSamp
       </section>
 
       <section aria-labelledby="cols-add" className="flex flex-col gap-3">
-        <h3 id="cols-add" className="bg-body font-semibold text-(--text-primary)">Add a column</h3>
+        <h3 id="cols-add" className="bg-h5 text-(--text-primary)">Add a column</h3>
         {unused.length === 0 ? (
           <p className="bg-body-sm text-(--text-muted)">Every column is already in the table.</p>
         ) : (
@@ -160,7 +160,7 @@ export function ColumnsTab({ draft, onChange, fields, previewRows, previewIsSamp
 
       <section aria-labelledby="cols-preview" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 id="cols-preview" className="bg-body font-semibold text-(--text-primary)">Preview</h3>
+          <h3 id="cols-preview" className="bg-h5 text-(--text-primary)">Preview</h3>
           <p className="bg-body-sm text-(--text-muted)">
             {previewIsSample ? 'This form has no responses yet, so these are examples. ' : 'Your latest responses. '}
             Scroll sideways to see every column. Nothing changes on the page until you save.

@@ -208,7 +208,7 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
   const header = (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h3 className="bg-body font-semibold text-(--text-primary)">{label}</h3>
+        <h3 className="bg-h5 text-(--text-primary)">{label}</h3>
         <p className="bg-caption text-(--text-muted)">
           {empty ? 'No locations yet' : `${metric.located.toLocaleString()} of ${metric.total.toLocaleString()} responses located across ${metric.points.length} place${metric.points.length === 1 ? '' : 's'}`}
         </p>

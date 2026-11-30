@@ -43,7 +43,7 @@ function HexField({ value, onCommit }: { value: string; onCommit: (hex: string) 
 function Group({ title, first, children }: { title: string; first?: boolean; children: React.ReactNode }) {
   return (
     <section className={cn('flex flex-col gap-3', !first && 'border-t border-(--border-default) pt-5')}>
-      <h3 className="bg-body font-semibold text-(--text-primary)">{title}</h3>
+      <h3 className="bg-h5 text-(--text-primary)">{title}</h3>
       {children}
     </section>
   );

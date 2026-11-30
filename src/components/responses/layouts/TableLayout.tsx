@@ -29,7 +29,7 @@ export function TableLayout({ items, responseId, scope, showNumbers, density, qu
           const copyable = !isEmptyItem(item) && item.files.length === 0;
           return (
             <tr key={item.key} className="group border-b border-(--border-subtle) last:border-b-0">
-              <th scope="row" className={cn('pl-3 pr-4 align-top bg-body font-medium text-(--text-secondary) wrap-anywhere', pad)}>
+              <th scope="row" className={cn('pl-3 pr-4 align-top bg-body-sm font-medium text-(--text-muted) wrap-anywhere', pad)}>
                 {showNumbers && (
                   <>
                     <span className="text-(--text-muted)">{item.number}.</span>{' '}
@@ -37,7 +37,7 @@ export function TableLayout({ items, responseId, scope, showNumbers, density, qu
                 )}
                 <Highlighted text={item.label} query={query} />
               </th>
-              <td className={cn('px-3 align-top text-sm leading-normal text-(--text-primary) wrap-anywhere whitespace-pre-wrap', pad)}>
+              <td className={cn('px-3 align-top bg-body text-(--text-primary) wrap-anywhere whitespace-pre-wrap', pad)}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1 whitespace-pre-wrap">
                     <AnswerValue item={item} responseId={responseId} scope={scope} variant="compact" query={query} />

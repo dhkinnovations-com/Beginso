@@ -114,7 +114,7 @@ export default function TemplatesPage({ scope = 'personal' }: TemplatesPageProps
           // of the title instead of growing a tall card that pushes the filters down.
           <Card className="flex-row flex-wrap items-center gap-x-5 gap-y-3 px-4! py-3!">
             <div className="min-w-0">
-              <h2 className="bg-body font-semibold text-(--text-primary)">Need a custom form?</h2>
+              <h2 className="bg-h5 text-(--text-primary)">Need a custom form?</h2>
               <p className="bg-body-sm text-(--text-muted)">Start with a blank form and build it your way.</p>
             </div>
             <Button onClick={() => router.push(isWorkspace ? `/forms/new?ws=${encodeURIComponent(scope)}` : '/forms/new')}>
@@ -206,7 +206,7 @@ export default function TemplatesPage({ scope = 'personal' }: TemplatesPageProps
               }
             />
           ) : (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-5">
               {workspaceVisible.length > 0 && (
                 <section aria-labelledby="workspace-templates-heading" className="flex flex-col gap-3">
                   <h2 id="workspace-templates-heading" className="bg-h5 font-semibold text-(--text-primary)">

@@ -26,7 +26,7 @@ export function ReportsSidebar({ scope = 'personal' }: { scope?: string }) {
       </Card>
 
       <Card className="gap-3">
-        <h2 className="flex items-center gap-2 bg-body font-semibold text-(--text-primary)">
+        <h2 className="flex items-center gap-2 bg-h5 text-(--text-primary)">
           <Lightbulb size={18} className="text-(--action-primary)" aria-hidden="true" />
           Quick Tips
         </h2>

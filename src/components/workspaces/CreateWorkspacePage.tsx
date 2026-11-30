@@ -57,7 +57,7 @@ export function CreateWorkspacePage() {
       panelText="Share forms, responses and templates with everyone who needs them."
       onClose={() => (window.history.length > 1 ? router.back() : router.push('/workspaces'))}
     >
-      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex flex-col gap-6" noValidate>
+      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex flex-col gap-4" noValidate>
         {usage?.workspaceLimit !== undefined && usage.workspaceCount !== undefined && (
           <div
             role={atLimit ? 'alert' : undefined}

@@ -140,7 +140,7 @@ export default function DashboardPage() {
               hasForms flashed them on every reload for a zero-forms account. */}
           {dashboard.body}
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <section aria-labelledby="your-forms-heading" className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="your-forms-heading" className="bg-h5 font-bold text-(--text-primary)">Your forms</h2>
@@ -169,7 +169,7 @@ export default function DashboardPage() {
               </Card>
             </section>
 
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4">
               <section aria-labelledby="quick-actions-heading" className="flex flex-col gap-3">
                 <div className="flex min-h-8 items-center"><h2 id="quick-actions-heading" className="bg-h5 font-bold text-(--text-primary)">Quick actions</h2></div>
                 <div className="flex flex-col gap-3">

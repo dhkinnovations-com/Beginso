@@ -212,7 +212,7 @@ export function StageManager({ scope, onDirtyChange }: StageManagerProps) {
 
   return (
     // 640px form column (CLAUDE.md's settings-form narrow-column allowance).
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <form
         className="flex flex-wrap items-start gap-3 max-w-160"
         onSubmit={createForm.handleSubmit((values) => createMutation.mutate(values))}

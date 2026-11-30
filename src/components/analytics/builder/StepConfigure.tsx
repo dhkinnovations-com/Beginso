@@ -29,7 +29,7 @@ export function StepConfigure({ fields, scope, state, onChange, activeLevel = 0,
   if (state.kind === 'drilldown') return <StepLevels fields={fields} state={state} onChange={onChange} active={activeLevel} onActive={onActiveLevel ?? (() => {})} />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <MeasureSection fields={fields} state={state} onChange={onChange} />
 
       <StepSection id="look" title="How it is drawn" description="The kind of chart, and the order of the groups.">

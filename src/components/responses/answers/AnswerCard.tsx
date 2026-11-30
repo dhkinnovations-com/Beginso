@@ -33,9 +33,9 @@ export function AnswerCard({ item, responseId, scope, showNumbers = true, densit
   const copyable = !isEmptyItem(item) && item.files.length === 0;
 
   return (
-    <div className={cn('group min-w-0 border-b border-(--border-subtle)', density === 'compact' ? 'py-1.25' : roomy ? 'py-3.5' : 'py-2.5', isWideAnswer(item) && '@lg:col-span-2')}>
+    <div className={cn('group min-w-0 border-b border-(--border-subtle)', density === 'compact' ? 'py-1.25' : roomy ? 'py-3' : 'py-2.5', isWideAnswer(item) && '@lg:col-span-2')}>
       <div className="flex items-start justify-between gap-2">
-        <h4 className="bg-body font-medium text-(--text-secondary) wrap-anywhere">
+        <h4 className="bg-body-sm font-medium text-(--text-muted) wrap-anywhere">
           {showNumbers && (
             <>
               <span className="text-(--text-muted)">{item.number}.</span>{' '}
@@ -45,7 +45,7 @@ export function AnswerCard({ item, responseId, scope, showNumbers = true, densit
         </h4>
         {copyable && <CopyButton text={answerText(item)} label={item.label} />}
       </div>
-      <div className={cn('mt-1 min-w-0 text-sm leading-normal text-(--text-primary) wrap-anywhere whitespace-pre-wrap', inlineUrl && 'whitespace-normal')}>
+      <div className={cn('mt-0.5 min-w-0 bg-body-lg text-(--text-primary) wrap-anywhere whitespace-pre-wrap', inlineUrl && 'whitespace-normal')}>
         <AnswerValue item={item} responseId={responseId} scope={scope} query={query} />
       </div>
     </div>

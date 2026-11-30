@@ -71,7 +71,7 @@ export function BuilderChartCard({ formId, scope, chart, canManage, dragHandle, 
       <div className="flex items-center gap-2">
         {dragHandle}
         <div className="min-w-0 flex-1">
-          <h3 className="truncate bg-body font-semibold text-(--text-primary)" title={title}>
+          <h3 className="truncate bg-h5 text-(--text-primary)" title={title}>
             {title}
           </h3>
           {!canManage && shared && chart.ownerName && <p className="truncate bg-caption text-(--text-muted)">Shared by {chart.ownerName}</p>}

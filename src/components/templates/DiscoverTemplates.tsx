@@ -63,11 +63,11 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
 };
 const groupIcon = (name: string): LucideIcon => GROUP_ICONS[groupKey(name)] ?? LayoutTemplate;
 
-const GRID = 'grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3';
+const GRID = 'grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3';
 
 function SkeletonGrid() {
   return (
-    <div data-testid="templates-skeleton" className="flex flex-col gap-8 md:flex-row md:items-start">
+    <div data-testid="templates-skeleton" className="flex flex-col gap-5 md:flex-row md:items-start">
       <div className="h-11 w-full shrink-0 md:h-96 md:w-60" aria-hidden="true" />
       <div className={`${GRID} flex-1`}>
         {Array.from({ length: 9 }).map((_, i) => (
@@ -194,7 +194,7 @@ export function DiscoverTemplates({ initial, initialCategory, initialQuery }: Di
         </p>
       </div>
 
-      <div className="flex flex-col gap-8 md:flex-row md:items-start">
+      <div className="flex flex-col gap-5 md:flex-row md:items-start">
         {/* A row you swipe sideways on a phone; pinned beside the cards from md up. `sticky` and the list's own scrolling live on two different
             elements on purpose: combining them made a click on a button escalate to scrolling the whole page. */}
         <div className="shrink-0 md:sticky md:top-28">
@@ -243,7 +243,7 @@ export function DiscoverTemplates({ initial, initialCategory, initialQuery }: Di
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-6">
               {featured.length > 0 && (
                 <section aria-labelledby="featured-heading">
                   <h2 id="featured-heading" className="bg-h4 mb-4 text-(--text-primary)">

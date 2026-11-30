@@ -41,7 +41,7 @@ function SubmissionCard({ s }: { s: MySubmission }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="min-w-0 bg-body font-semibold text-(--text-primary)">
+          <h3 className="min-w-0 bg-h5 text-(--text-primary)">
             {/* The link's ::after covers the whole card, so a click anywhere on it opens the submission. */}
             <Link href={`/my-submissions/${s.id}`} className="block truncate no-underline after:absolute after:inset-0 after:content-[''] hover:underline">
               {s.formName}
