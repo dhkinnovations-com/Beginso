@@ -19,7 +19,10 @@ export function FormOverviewStats({ stats, accessLabel, onOpenAccess, views }: F
   const icon = (Icon: typeof Users) => <Icon aria-hidden="true" />;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    // Sized by the room there is (the sidebar takes some of the screen): all cards in one row from 1024px of it, and before that two by
+    // two, so a card is never left alone on a second row. Without the Views card there are three.
+    <div className="@container">
+    <div className={`grid grid-cols-1 gap-4 @xl:grid-cols-2 ${views != null ? '@5xl:grid-cols-4' : '@3xl:grid-cols-3'}`}>
       <KpiCard
         variant={13}
         data={{
@@ -59,6 +62,7 @@ export function FormOverviewStats({ stats, accessLabel, onOpenAccess, views }: F
       >
         <KpiCard variant={13} data={{ label: 'Access', value: accessLabel, icon: icon(Users), tone: 'primary' }} />
       </button>
+    </div>
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function RowLead({ response, children }: { response: IResponse; children:
     <div className="flex min-w-0 items-center gap-2.5">
       <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: response.unread ? 'var(--action-primary)' : 'transparent' }} />
       <span className="sr-only">{response.unread ? 'Unread. ' : ''}</span>
-      <Avatar size="sm" name={name} alt="" />
+      <Avatar size="sm" name={name} src={response.respondentAvatarUrl ?? undefined} alt="" />
       <div className="min-w-0">{children}</div>
     </div>
   );
@@ -52,7 +52,7 @@ export function RespondentCell({ response, withAvatar = true }: { response: IRes
             style={{ backgroundColor: response.unread ? 'var(--action-primary)' : 'transparent' }}
           />
           <span className="sr-only">{response.unread ? 'Unread. ' : ''}</span>
-          <Avatar size="sm" name={name} alt="" />
+          <Avatar size="sm" name={name} src={response.respondentAvatarUrl ?? undefined} alt="" />
         </>
       )}
       <div className="flex min-w-0 flex-col">
