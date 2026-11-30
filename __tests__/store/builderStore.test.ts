@@ -478,6 +478,39 @@ describe('Zustand builderStore Property Tests', () => {
     expect(orders).toEqual([0, 1, 2]);
   });
 
+  it('reorderPages moves the last page to the front, renumbers the pages, leaves each page its questions, and Undo puts it back', () => {
+    const store = useBuilderStore.getState();
+    store.initForm(mockForm('test-form', 'My Form'));
+    store.addPage();
+    store.addPage();
+    const [a, b, c] = useBuilderStore.getState().pages;
+    store.setActivePageId(c.id);
+    store.addField('email');
+
+    store.reorderPages(c.id, a.id);
+
+    const moved = useBuilderStore.getState();
+    expect(moved.pages.map((p) => p.id)).toEqual([c.id, a.id, b.id]);
+    expect(moved.pages.map((p) => p.order)).toEqual([0, 1, 2]);
+    expect(moved.fields[0].pageId).toBe(c.id);
+    expect(moved.activePageId).toBe(c.id);
+    expect(moved.dirty).toBe(true);
+
+    store.undo();
+    expect(useBuilderStore.getState().pages.map((p) => p.id)).toEqual([a.id, b.id, c.id]);
+  });
+
+  it('reorderPages does nothing for the same place or a page that is not there', () => {
+    const store = useBuilderStore.getState();
+    store.initForm(mockForm('test-form', 'My Form'));
+    store.addPage();
+    const before = useBuilderStore.getState();
+    store.reorderPages(before.pages[0].id, before.pages[0].id);
+    store.reorderPages('nope', before.pages[0].id);
+    expect(useBuilderStore.getState().pages).toBe(before.pages);
+    expect(useBuilderStore.getState().undoStack).toHaveLength(before.undoStack.length);
+  });
+
   it('keeps only the last 10 undo steps, and still counts the edits since a save', () => {
     const store = useBuilderStore.getState();
     store.initForm(mockForm('test-form', 'My Form'));

@@ -9,7 +9,7 @@ const pages = [
 ];
 
 function setup(over: Partial<PageSwitcherProps> = {}) {
-  const props = { pages, activePageId: 'p1', fieldCounts: { p1: 2 }, onSelectPage: vi.fn(), onAddPage: vi.fn(), onDeletePage: vi.fn(), ...over };
+  const props = { pages, activePageId: 'p1', fieldCounts: { p1: 2 }, onSelectPage: vi.fn(), onAddPage: vi.fn(), onDeletePage: vi.fn(), onMovePage: vi.fn(), ...over };
   render(<PageSwitcher {...props} />);
   return props;
 }
@@ -74,8 +74,26 @@ describe('PageSwitcher', () => {
     expect(p.onAddPage).toHaveBeenCalledTimes(1);
   });
 
-  it('still says renaming, deleting and reordering pages need a larger screen', () => {
+  it('says a page can be moved by holding it, and that renaming and deleting need a larger screen', () => {
     setup();
-    expect(screen.getByText('Pages can only be renamed, deleted or reordered on a larger screen. You can still edit your questions here.')).toBeInTheDocument();
+    expect(screen.getByText('Hold a page and drag it to move it. Renaming and deleting pages needs a larger screen.')).toBeInTheDocument();
+  });
+
+  it('Shift + an arrow key moves the focused page one place, and does not go past either end', async () => {
+    const p = setup();
+    const first = within(group()).getByRole('button', { name: 'Intro' });
+    expect(first).toHaveAttribute('aria-keyshortcuts', 'Shift+ArrowLeft Shift+ArrowRight');
+    first.focus();
+    await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+    expect(p.onMovePage).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowRight}'); // without Shift it is not a move
+    expect(p.onMovePage).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    expect(p.onMovePage).toHaveBeenCalledWith('p1', 'p2');
+  });
+
+  it('a lone page has nothing to be moved past', () => {
+    setup({ pages: [pages[0]] });
+    expect(within(group()).getByRole('button', { name: 'Intro' })).not.toHaveAttribute('aria-keyshortcuts');
   });
 });
