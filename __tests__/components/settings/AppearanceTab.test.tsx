@@ -45,7 +45,7 @@ describe('AppearanceTab', () => {
   it('shows System and the default style of the device\'s mode selected when nothing is saved', async () => {
     renderTab();
     expect(screen.getByRole('radio', { name: /^System/ })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: /^Classic/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /^Mist/ })).toHaveAttribute('aria-checked', 'true');
     cleanup();
     device(true);
     renderTab();
@@ -296,7 +296,7 @@ describe('AppearanceTab', () => {
 
   it('says in words what the theme means right now, naming the colours it will use', () => {
     renderTab();
-    expect(screen.getByText('Follows your device: Classic in light mode, Slate in dark mode.')).toBeInTheDocument();
+    expect(screen.getByText('Follows your device: Mist in light mode, Slate in dark mode.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /^Light/ }));
     fireEvent.click(screen.getByRole('radio', { name: /^Paper/ }));
     expect(screen.getByText('Always light, using Paper.')).toBeInTheDocument();
