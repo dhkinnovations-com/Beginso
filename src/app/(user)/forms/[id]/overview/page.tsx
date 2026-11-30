@@ -12,9 +12,10 @@ import { eventsService } from '@/services/events';
 import { responsesService } from '@/services/responses';
 import { analyticsService } from '@/services/analytics';
 import { workspacesService } from '@/services/workspaces';
-import { formKeys, formAccessKeys, formEventKeys, responseKeys, workspaceKeys, analyticsKeys } from '@/lib/queryKeys';
+import { formKeys, formAccessKeys, formEventKeys, responseKeys, workspaceKeys, analyticsKeys, teamKeys } from '@/lib/queryKeys';
+import { teamService } from '@/services/team';
+import { RecentResponsesList } from '@/components/forms/RecentResponsesList';
 import { hasCapability } from '@/lib/roles';
-import { formatRelativeTime } from '@/lib/formatters';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -26,16 +27,9 @@ import { FormDetailsCard } from '@/components/forms/FormDetailsCard';
 import { FormActivityCard, FORM_ACTIVITY_FETCH_COUNT } from '@/components/forms/FormActivityCard';
 import { FormActivityDrawer } from '@/components/forms/FormActivityDrawer';
 import { FormAccessPanel } from '@/components/team/FormAccessPanel';
-import type { IResponse } from '@/types/response';
 
 const RECENT_RESPONSES = 5;
 
-
-function firstAnswer(response: IResponse): string {
-  const value = Object.values(response.answers)[0];
-  if (Array.isArray(value)) return value.join(', ');
-  return value === null || value === undefined || value === '' ? '—' : String(value);
-}
 
 // One flat route for personal and workspace forms alike
 // — only the breadcrumb differs. No form-level sidebar: the
@@ -92,6 +86,15 @@ export default function FormOverviewPage() {
     queryFn: () => analyticsService.getOverview({ formId }, scope),
     enabled: !!scope,
   });
+
+  // "Created by" on a workspace form: the form carries its creator's id, and the member list has the name.
+  const creatorId = form?.createdBy;
+  const membersQuery = useQuery({
+    queryKey: teamKeys.members(scope ?? 'pending'),
+    queryFn: () => teamService.listMembers(scope as string),
+    enabled: !!scope && workspaceId !== null && !!creatorId && !form?.owner?.name,
+  });
+  const creatorName = membersQuery.data?.find((m) => m.userId === creatorId)?.name;
 
   if (overviewQuery.isLoading) {
     return (
@@ -184,10 +187,11 @@ export default function FormOverviewPage() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+      {/* Both cards take the height of the taller one, so neither leaves a hole beside the other. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           {/* No "Response sources" card: the backend records no referrer/channel per response. */}
-          <section aria-labelledby="recent-responses-heading" className="flex flex-col gap-3 rounded-xl border border-(--border-default) bg-(--surface-card) p-5">
+          <section aria-labelledby="recent-responses-heading" className="flex h-full flex-col gap-3 rounded-xl border border-(--border-default) bg-(--surface-card) p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="recent-responses-heading" className="bg-h4">Recent responses</h2>
               <ButtonLink variant="ghost" size="small" href={inboxHref}>
@@ -213,23 +217,14 @@ export default function FormOverviewPage() {
                 )}
               </div>
             ) : (
-              <ul className="m-0 flex list-none flex-col p-0">
-                {responsesQuery.data.data.map((response) => (
-                  <li key={response._id} className="flex items-baseline justify-between gap-3 border-b border-(--border-subtle) py-2">
-                    <span className="bg-body-sm truncate">{firstAnswer(response)}</span>
-                    <time className="bg-caption shrink-0" dateTime={response.submittedAt}>
-                      {formatRelativeTime(response.submittedAt)}
-                    </time>
-                  </li>
-                ))}
-              </ul>
+              <RecentResponsesList responses={responsesQuery.data.data} fields={form.fields ?? []} inboxHref={inboxHref} />
             )}
           </section>
         </div>
 
         <FormDetailsCard
           form={form}
-          createdBy={form.owner?.name ?? (workspaceId === null ? currentUser?.name : undefined)}
+          createdBy={form.owner?.name ?? (workspaceId === null ? currentUser?.name : creatorName)}
           editHref={canEdit ? editHref : undefined}
         />
       </div>

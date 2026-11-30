@@ -24,6 +24,8 @@ const mockEvents = vi.fn();
 vi.mock('@/services/events', () => ({ eventsService: { listFormEvents: (...a: unknown[]) => mockEvents(...a) } }));
 const mockResponses = vi.fn();
 vi.mock('@/services/responses', () => ({ responsesService: { getResponses: (...a: unknown[]) => mockResponses(...a) } }));
+const mockMembers = vi.fn();
+vi.mock('@/services/team', () => ({ teamService: { listMembers: (...a: unknown[]) => mockMembers(...a) } }));
 vi.mock('@/services/analytics', () => ({ analyticsService: { getOverview: () => Promise.resolve({ views: null }) } }));
 const mockWorkspaces = vi.fn();
 vi.mock('@/services/workspaces', () => ({ workspacesService: { list: (...a: unknown[]) => mockWorkspaces(...a) } }));
@@ -44,7 +46,8 @@ function renderPage() {
 
 describe('FormOverviewPage', () => {
   beforeEach(() => {
-    [mockOverview, mockGrants, mockEvents, mockResponses, mockWorkspaces].forEach((m) => m.mockReset());
+    [mockOverview, mockGrants, mockEvents, mockResponses, mockWorkspaces, mockMembers].forEach((m) => m.mockReset());
+    mockMembers.mockResolvedValue([]);
     mockOverview.mockResolvedValue({ form: form(), stats: STATS });
     mockGrants.mockResolvedValue([]);
     mockEvents.mockResolvedValue([]);
@@ -74,6 +77,16 @@ describe('FormOverviewPage', () => {
     renderPage();
     await screen.findByText('Workspace team');
     expect(screen.queryByRole('link', { name: 'Publish form' })).not.toBeInTheDocument();
+  });
+
+  it("names who created a workspace form, from the workspace's members", async () => {
+    mockOverview.mockResolvedValue({ form: form({ workspaceId: 'w1', createdBy: 'u2' }), stats: STATS });
+    mockWorkspaces.mockResolvedValue([{ id: 'w1', name: 'Acme', slug: 'acme', role: 'member' }]);
+    mockMembers.mockResolvedValue([{ userId: 'u2', name: 'Hari Pandit' }]);
+    renderPage();
+
+    expect(await screen.findByText('Hari Pandit')).toBeInTheDocument();
+    expect(mockMembers).toHaveBeenCalledWith('acme');
   });
 
   it('shows the per-form grant count', async () => {

@@ -326,6 +326,8 @@ export interface Form {
   hasUnpublishedChanges?: boolean;
   draftSavedAt?: string | null; // when that staged draft was last written
   publishedAt?: string;      // ISO 8601
+  /** The id of the person who made the form. */
+  createdBy?: string;
   /** The caller's own role on this form (per-form grant, workspace role, or owner). Set by GET /api/forms/:id. */
   myRole?: import('./workspace').Role;
   archivedAt?: string | null; // set = archived, never expires

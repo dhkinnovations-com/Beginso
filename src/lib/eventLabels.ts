@@ -5,6 +5,10 @@ import { shortId } from '@/lib/formatters';
 // hiding the event.
 const ACTION_PHRASES: Record<string, string> = {
   'form.published': 'published',
+  // The names the backend actually records today; without these the list read "form publishChanges this form".
+  'form.publish': 'published',
+  'form.publishChanges': 'published changes to',
+  'form.responses_setup': 'changed the response page of',
   'form.unpublished': 'unpublished',
   'form.moved': 'moved',
   'form.settings_changed': 'changed settings for',
@@ -74,7 +78,8 @@ const ACTION_PHRASES: Record<string, string> = {
 // is a real number ("exported 142 rows in a"). Anything else, or an unknown action, degrades to the
 // plain phrase / generic text; this never throws.
 export function describeEventAction(action: string, metadata?: Record<string, unknown> | null): string {
-  const phrase = ACTION_PHRASES[action] ?? action.replace(/[._]/g, ' ');
+  // An action nobody has worded yet is still shown as words: dots, underscores and joinedWords are split.
+  const phrase = ACTION_PHRASES[action] ?? action.replace(/[._]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
   const rows = metadata?.rows;
   if (action === 'report.create' && typeof rows === 'number' && Number.isFinite(rows)) {
     return `exported ${rows.toLocaleString('en')} ${rows === 1 ? 'row' : 'rows'} in a`;
