@@ -54,9 +54,9 @@ const THEMES: { id: ThemePreference; label: string; icon: React.ReactNode }[] = 
 ];
 
 const LIGHT_STYLES: { id: LightVariant; label: string; hint: string }[] = [
-  { id: 'classic', label: 'Classic', hint: 'The default.' },
+  { id: 'mist', label: 'Mist', hint: 'The default.' },
+  { id: 'classic', label: 'Classic', hint: 'Plain white.' },
   { id: 'paper', label: 'Paper', hint: 'Warm, like paper.' },
-  { id: 'mist', label: 'Mist', hint: 'Cool blue-gray.' },
 ];
 
 const DARK_STYLES: { id: DarkVariant; label: string; hint: string }[] = [
@@ -168,7 +168,7 @@ export function AppearanceTab() {
   const queryClient = useQueryClient();
   const [theme, setTheme] = useState<ThemePreference>('system');
   const [dark, setDark] = useState<DarkVariant>('slate');
-  const [light, setLight] = useState<LightVariant>('classic');
+  const [light, setLight] = useState<LightVariant>('mist');
   const [text, setText] = useState<TextSize>('default');
   // Whether the device is in dark mode right now (and when it changes): with the System theme only the styles for that mode are shown.
   const [deviceDark, setDeviceDark] = useState(false);

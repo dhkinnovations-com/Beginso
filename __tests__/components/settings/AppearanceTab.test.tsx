@@ -278,18 +278,19 @@ describe('AppearanceTab', () => {
     expect(screen.getByRole('radio', { name: /^Extra large/ })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('the colour swatches are a radio group too: arrows move and choose', () => {
+  it('the colour swatches are a radio group too: Mist is chosen until another is, and arrows move and choose', () => {
     renderTab();
-    fireEvent.keyDown(screen.getByRole('radio', { name: /^Classic/ }), { key: 'ArrowRight' });
-    expect(screen.getByRole('radio', { name: /^Paper/ })).toHaveAttribute('aria-checked', 'true');
-    expect(document.documentElement.getAttribute('data-light')).toBe('paper');
+    expect(screen.getByRole('radio', { name: /^Mist/ })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.keyDown(screen.getByRole('radio', { name: /^Mist/ }), { key: 'ArrowRight' });
+    expect(screen.getByRole('radio', { name: /^Classic/ })).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement.hasAttribute('data-light')).toBe(false);
   });
 
   it('the chosen text size and the chosen colour style have a check mark, not colour alone', () => {
     renderTab();
     expect(screen.getByRole('radio', { name: /^Default/ }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('radio', { name: /^Large/ }).querySelector('svg')).toBeNull();
-    expect(screen.getByRole('radio', { name: /^Classic/ }).querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('radio', { name: /^Mist/ }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('radio', { name: /^Paper/ }).querySelector('svg')).toBeNull();
   });
 

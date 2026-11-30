@@ -91,12 +91,12 @@ describe('theme preference', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 
-  it('the light style and the text size default to classic / default and ignore a saved value that is not valid', () => {
-    expect(readLightVariant()).toBe('classic');
+  it('the light style and the text size default to mist / default and ignore a saved value that is not valid', () => {
+    expect(readLightVariant()).toBe('mist');
     expect(readTextSize()).toBe('default');
     window.localStorage.setItem(LIGHT_VARIANT_KEY, 'neon');
     window.localStorage.setItem(TEXT_SIZE_KEY, 'huge');
-    expect(readLightVariant()).toBe('classic');
+    expect(readLightVariant()).toBe('mist');
     expect(readTextSize()).toBe('default');
   });
 
