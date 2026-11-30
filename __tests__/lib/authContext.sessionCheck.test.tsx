@@ -91,3 +91,21 @@ describe('session check failures', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?reason=suspended'));
   });
 });
+
+describe('an account that has not done the setup', () => {
+  const fresh = { user: { ...user.user, onboardingCompleted: false } };
+
+  it('is sent to onboarding from an app page', async () => {
+    probeSession.mockResolvedValue(fresh);
+    mount();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/onboarding?next=%2Fdashboard'));
+  });
+
+  it('stays on My Submissions: someone who only filled a form came to see it', async () => {
+    window.history.pushState({}, '', '/my-submissions/0123456789abcdef01234567');
+    probeSession.mockResolvedValue(fresh);
+    mount();
+    expect(await screen.findByText('hello Asha')).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+  });
+});

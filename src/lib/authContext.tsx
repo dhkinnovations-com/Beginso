@@ -167,7 +167,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // app routes are gated; /onboarding itself, auth pages, /f, /r, /invite stay untouched. `=== false`
       // so an absent field (older accounts) counts as onboarded.
       const path = window.location.pathname;
-      if (data.user.onboardingCompleted === false && path !== '/onboarding' && matchesRoute(path, PROTECTED_PATHS)) {
+      // My Submissions is also left alone: someone who only filled a form comes to see it, not to set up a workspace.
+      if (data.user.onboardingCompleted === false && path !== '/onboarding' && matchesRoute(path, PROTECTED_PATHS) && !matchesRoute(path, ['/my-submissions'])) {
         // Remember where they were going, so onboarding hands them back there (a template being applied, a form link...).
         router.replace(`/onboarding?next=${encodeURIComponent(path + window.location.search)}`);
       }
