@@ -1,6 +1,7 @@
 import { repairPageRefs } from '@/lib/builderPages';
 import { publicFormSlug } from '@/lib/publicFormUrl';
 import { wouldCreateCycle } from '@/lib/logicGraph';
+import { arrayMove } from '@dnd-kit/sortable';
 import { convertField, rememberSettings, ruleCanMatch, typeDefaults, type FieldMemory } from '@/lib/fieldConversion';
 import { create } from 'zustand';
 import type { BuilderDraft } from '@/lib/builderBackup';
@@ -85,6 +86,8 @@ export interface BuilderState {
   deleteLogicRule: (fieldId: string, ruleIndex: number) => void;
   setActivePageId: (pageId: string) => void;
   addPage: () => void;
+  /** Put one page where another is; the pages between shift along. Each page keeps its own questions. */
+  reorderPages: (activeId: string, overId: string) => void;
   setPageTitle: (pageId: string, title: string) => void;
   setPageDescription: (pageId: string, description: string) => void;
   deletePage: (pageId: string) => void;
@@ -662,6 +665,21 @@ export const useBuilderStore = create<BuilderState>((set) => ({
         ...pushSnapshot(state.fields, state.formTitle, state.pages, state.undoStack),
         pages: [...state.pages, newPage],
         activePageId: newPage.id,
+        dirty: true,
+      };
+    }),
+
+  reorderPages: (activeId, overId) =>
+    set((state) => {
+      const from = state.pages.findIndex((p) => p.id === activeId);
+      const to = state.pages.findIndex((p) => p.id === overId);
+      if (from === -1 || to === -1 || from === to) return {};
+      // The array order and each page's `order` always agree: the public form sorts by `order`.
+      const pages = arrayMove(state.pages, from, to).map((p, order) => ({ ...p, order }));
+
+      return {
+        ...pushSnapshot(state.fields, state.formTitle, state.pages, state.undoStack),
+        pages,
         dirty: true,
       };
     }),
