@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * The builder between phone and desktop: from 640px the icon rail adds fields (no second "Add field" button), below it the
+ * The builder between phone and desktop: from 640px the icon rail and the button under the last question add fields, below it the
  * bottom sheet does, and at every width a field card carries its own drag handle that really reorders.
  */
 const SIZES = [
@@ -25,7 +25,8 @@ for (const { width, rail } of SIZES) {
 
     const toolbox = page.locator('aside').filter({ has: page.getByTitle('Short Text') });
     await expect(toolbox).toBeVisible({ visible: rail });
-    await expect(page.getByRole('button', { name: 'Add field' })).toBeVisible({ visible: !rail });
+    // one "Add field" at every width: the bar on a phone, from 640px the button under the last question
+    await expect(page.getByRole('button', { name: 'Add field' }).filter({ visible: true })).toHaveCount(1);
     // The rail never grows past the screen: its lower icons stay reachable by scrolling it.
     if (rail) expect((await toolbox.boundingBox())!.height).toBeLessThanOrEqual(900);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

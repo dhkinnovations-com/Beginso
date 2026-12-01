@@ -108,6 +108,7 @@ export function BuildTabPanel({
         onAddLogicRule={addLogicRule}
         onUpdateLogicRule={updateLogicRule}
         onDeleteLogicRule={deleteLogicRule}
+        onAddField={(type) => addField(type)}
         dragOverFieldId={dnd.dragOverInfo?.fieldId ?? null}
         dragOverPosition={dnd.dragOverInfo?.position ?? null}
         isToolboxOver={dnd.isToolboxOver}

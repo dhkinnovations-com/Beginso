@@ -40,6 +40,41 @@ describe('OptionsEditor: typed-but-uncommitted options', () => {
 });
 
 describe('OptionsEditor', () => {
+  const selected = (input: HTMLElement) => {
+    const { value, selectionStart, selectionEnd } = input as HTMLInputElement;
+    return value.slice(selectionStart ?? 0, selectionEnd ?? 0);
+  };
+
+  it('a new option arrives with its name selected, so typing names it; Enter adds the next the same way', async () => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn();
+    render(<OptionsEditor fieldId="f1" options={['Red']} onUpdate={onUpdate} />);
+    await user.click(screen.getByRole('button', { name: 'Add option' }));
+    const added = screen.getByDisplayValue('Option 2');
+    expect(added).toHaveFocus();
+    expect(selected(added)).toBe('Option 2');
+    await user.keyboard('Blue{Enter}');
+    expect(selected(screen.getByDisplayValue('Option 3'))).toBe('Option 3');
+    await user.keyboard('Green');
+    flushPendingEdits();
+    expect(onUpdate).toHaveBeenLastCalledWith('f1', ['Red', 'Blue', 'Green']);
+    resetPendingEdits();
+  });
+
+  it('clicking an option that still has its default name selects it; a named one is edited as usual', async () => {
+    const user = userEvent.setup();
+    render(<OptionsEditor fieldId="f1" options={['Option 1', 'Red']} onUpdate={vi.fn()} />);
+    const unnamed = screen.getByDisplayValue('Option 1');
+    await user.click(unnamed);
+    expect(selected(unnamed)).toBe('Option 1');
+    await user.keyboard('Yes');
+    expect(unnamed).toHaveValue('Yes');
+    const named = screen.getByDisplayValue('Red');
+    await user.click(named);
+    expect(selected(named)).toBe('');
+    resetPendingEdits();
+  });
+
   it('renders one input per option', () => {
     render(<OptionsEditor fieldId="f1" options={['A', 'B']} onUpdate={vi.fn()} />);
     expect(screen.getByDisplayValue('A')).toBeInTheDocument();
