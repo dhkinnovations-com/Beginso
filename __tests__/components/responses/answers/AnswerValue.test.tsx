@@ -35,6 +35,13 @@ const draw = (i: AnswerItem, variant: 'full' | 'compact' = 'full', query = '') =
   render(<AnswerValue item={i} responseId="r1" scope="acme" variant={variant} query={query} />);
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+describe('AnswerValue: several links', () => {
+  it.each(['full', 'compact'] as const)('shows each link of a list on its own (%s)', (variant) => {
+    draw(item({ field: field({ type: 'url', maxLinks: 3 }), value: ['https://a.example/x', 'https://b.example/y'] }), variant);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['https://a.example/x', 'https://b.example/y']);
+  });
+});
+
 const TYPES: [type: string, value: AnswerItem['value'], visible: string | RegExp][] = [
   ['short_text', 'Night Train', 'Night Train'],
   ['long_text', 'A longer answer', 'A longer answer'],

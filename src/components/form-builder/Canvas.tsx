@@ -7,7 +7,8 @@ import {
 } from '@dnd-kit/sortable';
 import { useRef, useState } from 'react';
 import { Layout } from 'lucide-react';
-import type { FormField, LogicRule } from '@/types/form';
+import type { FieldType, FormField, LogicRule } from '@/types/form';
+import { AddFieldMenu } from './FieldMoveMenus';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FieldCard } from './FieldCard';
 import { CanvasFormHeader } from './CanvasFormHeader';
@@ -26,7 +27,9 @@ function DroppableCanvas({
   onPageTitleChange,
   onPageDescriptionChange,
   onBackgroundClick,
+  onAddField,
 }: {
+  onAddField?: (type: FieldType) => void;
   children: React.ReactNode;
   isEmpty: boolean;
   isOver: boolean;
@@ -69,10 +72,14 @@ function DroppableCanvas({
                   ? 'Release to drop the field here!'
                   : 'Pick a field type from the toolbox to add your first question.'
               }
+              actions={onAddField && <AddFieldMenu onAdd={onAddField} className="hidden w-56 sm:block" />}
             />
           </div>
         ) : (
-          children
+          <>
+            {children}
+            {onAddField && <AddFieldMenu onAdd={onAddField} className="mt-3 hidden sm:block" />}
+          </>
         )}
       </div>
     </main>
@@ -100,6 +107,8 @@ interface CanvasProps {
   onAddLogicRule: (fieldId: string, rule: LogicRule) => void;
   onUpdateLogicRule: (oldFieldId: string, oldRuleIndex: number, newFieldId: string, rule: LogicRule) => void;
   onDeleteLogicRule: (fieldId: string, ruleIndex: number) => void;
+  /** Adds a question of the chosen type at the end of this page ("Add field" under the last one). */
+  onAddField?: (type: FieldType) => void;
   /** Which field (if any) a toolbox item is currently hovering over, and on which side */
   dragOverFieldId?: string | null;
   dragOverPosition?: 'above' | 'below' | null;
@@ -127,6 +136,7 @@ export function Canvas({
   onAddLogicRule,
   onUpdateLogicRule,
   onDeleteLogicRule,
+  onAddField,
   dragOverFieldId = null,
   dragOverPosition = null,
   isToolboxOver = false,
@@ -161,6 +171,16 @@ export function Canvas({
     setAnnouncement(`Moved ${moved.label} to position ${index + delta + 1} of ${visibleFields.length}`);
   }
 
+  function addField(type: FieldType) {
+    onAddField?.(type);
+    // The new card is open by the next frame: its label is selected, so typing the question replaces the type's default name.
+    requestAnimationFrame(() => {
+      const label = listRef.current?.lastElementChild?.querySelector<HTMLInputElement>('input[placeholder="Field label"]');
+      label?.focus({ preventScroll: true }); // the card brings itself into view once open
+      label?.select();
+    });
+  }
+
   return (
     <div className="flex flex-1 min-h-0 w-full min-w-0" style={{ overflow: 'visible' }}>
       <div aria-live="polite" className="sr-only">
@@ -175,6 +195,7 @@ export function Canvas({
         onPageTitleChange={onPageTitleChange}
         onPageDescriptionChange={onPageDescriptionChange}
         onBackgroundClick={onFieldDeselect}
+        onAddField={onAddField && addField}
       >
         <SortableContext
           items={visibleFieldIds}

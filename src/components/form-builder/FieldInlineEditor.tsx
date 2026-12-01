@@ -8,8 +8,10 @@ import { SegmentedRadio } from '@/components/ui/SegmentedRadio';
 import { Select } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
 import { ChevronDown } from 'lucide-react';
-import { CURRENCY_OPTIONS, MAX_IMAGES_PER_FIELD, currencyOf, imageSettings, urlSettings } from '@/lib/fieldDisplay';
+import { CURRENCY_OPTIONS, MAX_IMAGES_PER_FIELD, MAX_LINKS_PER_FIELD, currencyOf, imageSettings, maxLinksOf, urlSettings } from '@/lib/fieldDisplay';
 import { OptionsEditor } from './OptionsEditor';
+import { ImageAnswer } from '@/components/responses/answers/ImageAnswer';
+import { UrlAnswer } from '@/components/responses/answers/UrlAnswer';
 
 // Helpers
 
@@ -351,8 +353,8 @@ function ChoiceRow<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
-      <span aria-hidden="true" className="bg-body-sm text-(--text-secondary) sm:w-24 sm:shrink-0">{label}</span>
+    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+      <span aria-hidden="true" className="bg-body-sm text-(--text-secondary) sm:w-16 sm:shrink-0">{label}</span>
       <SegmentedRadio
         ariaLabel={label}
         value={value}
@@ -365,9 +367,12 @@ function ChoiceRow<T extends string>({
 }
 
 /** Closed until asked for: most owners keep the defaults, and the line under the title says what is set. */
-function DisplayOptions({ title, summary, children }: { title: string; summary: string; children: React.ReactNode }) {
+function DisplayOptions({ title, summary, preview, children }: { title: string; summary: string; preview: React.ReactNode; children: React.ReactNode }) {
+  // The preview is only drawn while the section is open.
+  const [open, setOpen] = useState(false);
+
   return (
-    <details className="group/display rounded-lg border border-(--border-default)">
+    <details className="group/display rounded-lg border border-(--border-default)" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 hover:bg-(--surface-hover) [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="bg-body-sm font-semibold text-(--text-primary)">{title}</span>
@@ -375,7 +380,13 @@ function DisplayOptions({ title, summary, children }: { title: string; summary: 
         </span>
         <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-(--text-muted) transition-transform group-open/display:rotate-180" />
       </summary>
-      <div className="flex flex-col gap-3 border-t border-(--border-default) p-3">{children}</div>
+      {/* The preview sits beside the choices where there is room for both, else under them. */}
+      <div className="@container border-t border-(--border-default)">
+        <div className="flex flex-col gap-4 p-3 @2xl:flex-row @2xl:items-start">
+          <div className="flex flex-col gap-3">{children}</div>
+          {open && <div className="min-w-0 flex-1">{preview}</div>}
+        </div>
+      </div>
     </details>
   );
 }
@@ -404,6 +415,37 @@ const FRAMES: { value: UrlDisplay; label: string }[] = [
   { value: 'inline', label: 'No border' },
 ];
 
+/** A made-up answer shown the way a response shows it, among two other answers so that "Position" can be seen. Nothing in it can be clicked. */
+function ResponsePreview({ label, top, children }: { label: string; top: boolean; children: React.ReactNode }) {
+  const answer = (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="truncate bg-caption text-(--text-muted)">{label}</span>
+      {children}
+    </div>
+  );
+  const other = (
+    <div aria-hidden="true" className="flex flex-col gap-1.5">
+      <span className="h-2 w-20 rounded bg-(--bg-sunken)" />
+      <span className="h-2.5 w-3/4 rounded bg-(--bg-sunken)" />
+    </div>
+  );
+  return (
+    <figure className="m-0 flex min-w-0 flex-col gap-1.5">
+      <figcaption className="bg-caption font-semibold text-(--text-secondary)">Preview in a response</figcaption>
+      <div inert className="flex min-w-0 flex-col gap-3 rounded-lg border border-(--border-default) bg-(--surface-card) p-3">
+        {top && answer}
+        {other}
+        {!top && answer}
+        {other}
+      </div>
+    </figure>
+  );
+}
+
+const SAMPLE_PICTURE = '/form-pictures/dusk-waves.jpg';
+const SAMPLE_LINK = { title: 'Your page title', image: SAMPLE_PICTURE };
+const SAMPLE_FILES = [{ id: 'sample', name: 'photo.jpg', size: 0, type: 'image/jpeg', url: '', uploadTime: '' }];
+
 const nameOf = <T extends string>(options: { value: T; label: string }[], value: T) => options.find((o) => o.value === value)?.label ?? value;
 
 function ImageDisplaySection({
@@ -419,12 +461,68 @@ function ImageDisplaySection({
   return (
     <DisplayOptions
       title="How images look in responses"
+      preview={
+        <ResponsePreview label={field.label} top={s.previewPosition === 'top'}>
+          <ImageAnswer responseId="sample" field={field} files={SAMPLE_FILES} sampleUrl={SAMPLE_PICTURE} />
+        </ResponsePreview>
+      }
       summary={[nameOf(POSITIONS, s.previewPosition), `${nameOf(RATIOS, s.aspectRatio)} shape`, `${nameOf(SIZES, s.previewSize)} size`].join(' · ')}
     >
       <ChoiceRow label="Position" value={s.previewPosition} options={POSITIONS} onChange={(previewPosition) => set({ previewPosition })} />
       <ChoiceRow label="Shape" value={s.aspectRatio} options={RATIOS} onChange={(aspectRatio) => set({ aspectRatio })} />
       <ChoiceRow label="Size" value={s.previewSize} options={SIZES} onChange={(previewSize) => set({ previewSize })} />
     </DisplayOptions>
+  );
+}
+
+/** A "Maximum …" number from 1 to `max`, applied when the box is left. */
+function MaxCountInput({ id, label, value, max, onCommit }: { id: string; label: string; value: number; max: number; onCommit: (count: number) => void }) {
+  const [text, setText] = useState(String(value));
+
+  return (
+    <div className="max-w-48">
+      <Input
+        id={id}
+        label={label}
+        type="number"
+        min={1}
+        max={max}
+        step={1}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => {
+          const entered = Number(text);
+          const count = Number.isFinite(entered) ? Math.min(max, Math.max(1, Math.floor(entered))) : value;
+          setText(String(count));
+          onCommit(count);
+        }}
+      />
+    </div>
+  );
+}
+
+function LinkLimitSection({
+  field,
+  onUpdate,
+}: {
+  field: Extract<FormField, { type: 'url' }>;
+  onUpdate: (fieldId: string, updates: Partial<FormField>) => void;
+}) {
+  const max = maxLinksOf(field);
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <MaxCountInput
+        id={`${field.fieldId}-max-links`}
+        label="Maximum links"
+        value={max}
+        max={MAX_LINKS_PER_FIELD}
+        onCommit={(count) => onUpdate(field.fieldId, { maxLinks: count > 1 ? count : undefined } as Partial<FormField>)}
+      />
+      <p className="bg-caption text-(--text-muted)">
+        {max > 1 ? `The form shows one box; the + button adds the next, up to ${max}.` : 'Raise this to let people add more than one link.'}
+      </p>
+    </div>
   );
 }
 
@@ -437,30 +535,16 @@ function ImageLimitSection({
 }) {
   const uid = field.fieldId;
   const s = imageSettings(field);
-  const [maxImagesInput, setMaxImagesInput] = useState(String(s.maxImages));
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="max-w-48">
-        <Input
-          id={`${uid}-max-images`}
-          label="Maximum images"
-          type="number"
-          min={1}
-          max={MAX_IMAGES_PER_FIELD}
-          step={1}
-          value={maxImagesInput}
-          onChange={(e) => setMaxImagesInput(e.target.value)}
-          onBlur={() => {
-            const entered = Number(maxImagesInput);
-            const maxImages = Number.isFinite(entered)
-              ? Math.min(MAX_IMAGES_PER_FIELD, Math.max(1, Math.floor(entered)))
-              : s.maxImages;
-            setMaxImagesInput(String(maxImages));
-            onUpdate(uid, { allowMultiple: maxImages > 1, maxImages: maxImages > 1 ? maxImages : undefined } as Partial<FormField>);
-          }}
-        />
-      </div>
+      <MaxCountInput
+        id={`${uid}-max-images`}
+        label="Maximum images"
+        value={s.maxImages}
+        max={MAX_IMAGES_PER_FIELD}
+        onCommit={(maxImages) => onUpdate(uid, { allowMultiple: maxImages > 1, maxImages: maxImages > 1 ? maxImages : undefined } as Partial<FormField>)}
+      />
       <p className="bg-caption text-(--text-muted)">JPG, PNG or WebP · up to {s.maxSizeMb} MB each.</p>
     </div>
   );
@@ -480,6 +564,11 @@ function UrlDisplaySection({
   return (
     <DisplayOptions
       title="How links look in responses"
+      preview={
+        <ResponsePreview label={field.label} top={s.previewPosition === 'top'}>
+          <UrlAnswer value="https://example.com/your-page" field={field} scope="personal" sample={SAMPLE_LINK} />
+        </ResponsePreview>
+      }
       summary={[nameOf(STYLES, s.style), nameOf(POSITIONS, s.previewPosition), ...(rich ? [`${nameOf(RATIOS, s.aspectRatio)} shape`, `${nameOf(SIZES, s.previewSize)} size`] : []), nameOf(FRAMES, s.display)].join(' · ')}
     >
       <ChoiceRow label="Style" value={s.style} options={STYLES} onChange={(urlPreviewStyle) => set({ urlPreviewStyle })} />
@@ -573,7 +662,12 @@ export function FieldInlineEditor({ field, onUpdate, onUpdateOptions, section }:
             </PanelSection>
           )}
 
-          {content && field.type === 'url' && <UrlDisplaySection field={field} onUpdate={onUpdate} />}
+          {content && field.type === 'url' && (
+            <>
+              <LinkLimitSection field={field} onUpdate={onUpdate} />
+              <UrlDisplaySection field={field} onUpdate={onUpdate} />
+            </>
+          )}
 
           {validation && (field.type === 'short_text' || field.type === 'long_text') && (
             <PanelSection label="Max length">

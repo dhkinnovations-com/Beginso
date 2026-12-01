@@ -17,6 +17,8 @@ interface UrlAnswerProps {
   scope: string;
   /** A small card for the Table layout: the same card as the List layout, in a small size (thumbnail or monogram, title, host, Open). */
   small?: boolean;
+  /** The builder's preview: this is shown as what the site says about itself, and no site is asked. */
+  sample?: { title: string; image: string };
 }
 
 // Opens in a new tab with no opener and no referrer. The site is only ever LINKED — never framed or embedded —
@@ -79,18 +81,19 @@ function googleDriveId(href: string): string | null {
   return null;
 }
 
-function RichPreview({ href, domain, service, scope, framed, size, ratio, small = false }: { href: string; domain: string; service: string | null; scope: string; framed: boolean; size: Settings['previewSize']; ratio: Settings['aspectRatio']; small?: boolean }) {
+function RichPreview({ href, domain, service, scope, framed, size, ratio, small = false, sample }: { href: string; domain: string; service: string | null; scope: string; framed: boolean; size: Settings['previewSize']; ratio: Settings['aspectRatio']; small?: boolean; sample?: UrlAnswerProps['sample'] }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
   // A sign-in host would only return its login or error page, so it is never scraped.
-  const { data, isLoading } = useQuery({
+  const { data: found, isLoading } = useQuery({
     queryKey: ['link-preview', href],
     queryFn: () => responsesService.getLinkPreview(href, scope),
     staleTime: 60 * 60_000,
     retry: false,
-    enabled: !service,
+    enabled: !service && !sample,
   });
+  const data = sample ?? found;
 
   const ytId = youtubeId(href);
   const vimeo = vimeoVideo(href);
@@ -210,7 +213,7 @@ function RichPreview({ href, domain, service, scope, framed, size, ratio, small 
   );
 }
 
-export function UrlAnswer({ value, field, scope, small = false }: UrlAnswerProps) {
+export function UrlAnswer({ value, field, scope, small = false, sample }: UrlAnswerProps) {
   const url = safeHttpUrl(value);
   // Not a plain web address (should not happen — the form validates it): shown as text, never as a link.
   if (!url) return <span className="break-all">{value}</span>;
@@ -251,5 +254,5 @@ export function UrlAnswer({ value, field, scope, small = false }: UrlAnswerProps
     );
   }
 
-  return <RichPreview href={href} domain={domain} service={signInService(url)} scope={scope} framed={display === 'card'} size={previewSize} ratio={aspectRatio} />;
+  return <RichPreview href={href} domain={domain} service={signInService(url)} scope={scope} framed={display === 'card'} size={previewSize} ratio={aspectRatio} sample={sample} />;
 }

@@ -133,8 +133,17 @@ function renderValue(item: AnswerItem, scope: string, variant: AnswerVariant, qu
       ) : (
         <span className={cn('font-serif italic', compact ? 'text-lg' : 'text-2xl')}>{String(value)}</span>
       );
-    case 'url':
-      return <UrlAnswer value={String(value)} field={field} scope={scope} small={compact} />;
+    case 'url': {
+      if (!Array.isArray(value)) return <UrlAnswer value={String(value)} field={field} scope={scope} small={compact} />;
+      // several links: each one as it would look on its own
+      return (
+        <div className={cn('flex gap-2 whitespace-normal', compact ? 'flex-row flex-wrap' : 'flex-col items-start')}>
+          {value.map((link, i) => (
+            <UrlAnswer key={`${link}-${i}`} value={String(link)} field={field} scope={scope} small={compact} />
+          ))}
+        </div>
+      );
+    }
     case 'email': {
       const text = String(value).trim();
       return EMAIL.test(text) ? (

@@ -16,24 +16,26 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useNotificationActions } from '@/hooks/useNotificationActions';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
 import { useWorkspaceTimezone } from '@/hooks/useWorkspaceTimezone';
-import { groupNotifications } from '@/lib/notificationGroups';
+import { collapseRepeats, groupNotifications, type NotificationItem } from '@/lib/notificationGroups';
 import { resolveNotificationTarget } from '@/lib/notificationTarget';
-import type { AppNotification, NotificationFilter } from '@/types/notification';
+import type { NotificationFilter } from '@/types/notification';
 
 const TABS = [
   { id: 'all', label: 'All' },
   { id: 'unread', label: 'Unread' },
+  { id: 'responses', label: 'New responses' },
   { id: 'mentions', label: 'Mentions' },
 ];
 
 // `tab` is validated against the allowed set; anything else falls back to All.
 function parseTab(raw: string | null): NotificationFilter {
-  return raw === 'unread' || raw === 'mentions' ? raw : 'all';
+  return raw === 'unread' || raw === 'responses' || raw === 'mentions' ? raw : 'all';
 }
 
 const EMPTY_COPY: Record<NotificationFilter, { title: string; description: string }> = {
   all: { title: 'You are all caught up', description: 'New submissions, team activity, and system alerts will show up here.' },
   unread: { title: 'Nothing unread.', description: 'New notifications will appear here until you read them.' },
+  responses: { title: 'No new responses.', description: 'You are told here when someone answers one of your forms.' },
   mentions: { title: 'No mentions yet.', description: 'Mentions of you in notes appear here.' },
 };
 
@@ -43,8 +45,8 @@ interface NotificationsViewProps {
 }
 
 // Wireframe 19: header with Mark all as
-// read, tabs, Today / This week / Earlier cards. All / Unread / Mentions per the feature list (the
-// wireframe's Responses / Team / System filters are deliberately not built).
+// read, tabs, Today / This week / Earlier cards. All / Unread / New responses / Mentions (the wireframe's Team / System filters are
+// deliberately not built).
 export function NotificationsView({ scope }: NotificationsViewProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -69,8 +71,8 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
     router.replace(qs ? `${pathname}?${qs}` : pathname);
   }
 
-  function handleSelect(notification: AppNotification) {
-    if (!notification.read) markRead.mutate(notification.id);
+  function handleSelect(notification: NotificationItem) {
+    notification.unreadIds?.forEach((id) => markRead.mutate(id));
     const target = resolveNotificationTarget(notification, scope);
     if (target) router.push(target);
   }
@@ -91,6 +93,7 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
     <div className="flex flex-col gap-4 animate-fade-in">
       <PageHeader
         title="Notifications"
+        description={unreadCount > 0 ? `${unreadCount} unread` : 'Nothing unread'}
         actionsAlign="center"
         actions={
           <Button variant="ghost" onClick={handleMarkAll} isLoading={markAllRead.isPending} disabled={unreadCount === 0}>
@@ -147,8 +150,8 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
             <section key={group.label} aria-labelledby={`notif-group-${group.label}`} className="flex flex-col gap-2">
               <h2 id={`notif-group-${group.label}`} className="bg-overline text-(--text-muted)">{group.label}</h2>
               <Card padded={false} className="overflow-hidden">
-                <ul className="divide-y divide-(--border-default)">
-                  {group.items.map((n) => (
+                <ul className="divide-y divide-(--border-subtle)">
+                  {collapseRepeats(group.items).map((n) => (
                     <NotificationRow key={n.id} notification={n} onSelect={handleSelect} />
                   ))}
                 </ul>

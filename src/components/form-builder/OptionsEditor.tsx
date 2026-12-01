@@ -25,6 +25,9 @@ interface Row {
   value: string;
 }
 
+/** The name a new option is given: nobody means to keep it, so going into it selects it all. */
+const DEFAULT_NAME = /^Option \d+$/;
+
 function OptionRow({
   row,
   disabled,
@@ -50,6 +53,9 @@ function OptionRow({
     id: row.id,
   });
 
+  // The browser places the cursor on mouse-up, which would undo the selection made as the box got the focus.
+  const keepSelection = useRef(false);
+
   const style: React.CSSProperties = {
     // Lock the drag transform to the y-axis — this is a vertical list, and an unconstrained
     // diagonal drag was pushing rows sideways far enough to trigger a horizontal scrollbar.
@@ -73,7 +79,19 @@ function OptionRow({
         ref={inputRef}
         value={row.value}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={onCommit}
+        onFocus={(e) => {
+          if (!DEFAULT_NAME.test(row.value)) return;
+          e.currentTarget.select();
+          keepSelection.current = true;
+        }}
+        onMouseUp={(e) => {
+          if (keepSelection.current) e.preventDefault();
+          keepSelection.current = false; // a second click places the cursor as usual
+        }}
+        onBlur={() => {
+          keepSelection.current = false;
+          onCommit();
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -120,7 +138,9 @@ export function OptionsEditor({ fieldId, options, onUpdate }: OptionsEditorProps
 
   useEffect(() => {
     if (focusIndexRef.current !== null) {
-      inputRefs.current[focusIndexRef.current]?.focus();
+      const added = inputRefs.current[focusIndexRef.current];
+      added?.focus();
+      added?.select(); // typing replaces the default name
       focusIndexRef.current = null;
     }
   }, [rows]);

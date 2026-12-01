@@ -20,8 +20,9 @@ export function UnsavedChangesNotice({ conflict, onDiscard, onRestore }: Unsaved
   return (
     <Modal
       isOpen={!!conflict}
-      // Closing without a choice would be a choice: both buttons say what happens.
+      // Closing without a choice would be a choice: both buttons say what happens, so there is no X.
       onClose={() => {}}
+      hideClose
       title="This form changed since your unsaved changes"
       description={
         conflict

@@ -9,7 +9,10 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
 import { Alert } from '@/components/ui/Alert';
 import { Card } from '@/components/ui/Card';
+import { AddressBoxes } from '@/components/public-form/fields/AddressBoxes';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { LinkList } from '@/components/public-form/fields/LinkList';
+import { linkList } from '@/lib/fieldDisplay';
 import type { RespondLinkField, RespondentStatus } from '@/types/respondent';
 
 // A respondent's OWN answers, read-only, with an Edit mode that reuses the same
@@ -66,7 +69,11 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
   };
 
   const save = async () => {
-    const missing = fields.find((f) => f.required && !READ_ONLY_TYPES.has(f.type) && asText(draft[f.fieldId]).trim() === '');
+    const missing = fields.find((f) => {
+      if (!f.required || READ_ONLY_TYPES.has(f.type)) return false;
+      const v = draft[f.fieldId];
+      return f.type === 'url' ? linkList(v).length === 0 : asText(v).trim() === '';
+    });
     if (missing) {
       setError(`"${missing.label}" is required.`);
       return;
@@ -77,7 +84,9 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
       // A multi-value answer (checkboxes) is shown and edited as "a, b" text; send it back as a list, as it came.
       const payload = Object.fromEntries(
         Object.entries(draft).map(([id, v]) => {
-          const wasList = Array.isArray(fields.find((f) => f.fieldId === id)?.value);
+          const field = fields.find((f) => f.fieldId === id);
+          if (field?.type === 'url' && Array.isArray(v)) return [id, linkList(v)];
+          const wasList = Array.isArray(field?.value);
           return [id, wasList && typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : v];
         })
       );
@@ -94,6 +103,14 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
   const control = (f: RespondLinkField) => {
     const id = `edit-${f.fieldId}`;
     const value = asText(draft[f.fieldId]);
+    if (f.type === 'address') {
+      return (
+        <div className="bg-field">
+          <span className="bg-label">{f.label}</span>
+          <AddressBoxes id={id} value={value} onChange={(next) => setDraft({ ...draft, [f.fieldId]: next })} inputClassName="bg-input" />
+        </div>
+      );
+    }
     if (f.options?.length && (f.type === 'dropdown' || f.type === 'multiple_choice')) {
       return (
         <Select id={id} label={f.label} value={value} onChange={(e) => setDraft({ ...draft, [f.fieldId]: e.target.value })}>
@@ -104,6 +121,25 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
             </option>
           ))}
         </Select>
+      );
+    }
+    // A link question with several links is edited the way it was filled in: a box each, and + for another.
+    const links = draft[f.fieldId];
+    if (f.type === 'url' && ((f.maxLinks ?? 1) > 1 || Array.isArray(links))) {
+      return (
+        <div className="bg-field">
+          <label htmlFor={id} className="bg-label">
+            {f.label}
+          </label>
+          <LinkList
+            id={id}
+            label={f.label}
+            values={Array.isArray(links) ? links.map(String) : value ? [value] : []}
+            max={f.maxLinks ?? 1}
+            onChange={(next) => setDraft({ ...draft, [f.fieldId]: next })}
+            inputClassName="bg-input"
+          />
+        </div>
       );
     }
     if (f.type === 'long_text') {
@@ -199,7 +235,8 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
             </div>
             <dl className="m-0 divide-y divide-(--border-subtle)">
               {fields.map((f, i) => {
-                const text = asText(f.value);
+                // each link on a line of its own
+                const text = f.type === 'url' ? linkList(f.value).join('\n') : asText(f.value);
                 return (
                   <div key={f.fieldId} className="flex items-start gap-4 px-5 py-4">
                     <span aria-hidden="true" className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-(--accent-soft) bg-caption font-semibold text-(--accent-soft-text)">
@@ -207,7 +244,7 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
                     </span>
                     <div className="min-w-0 flex-1">
                       <dt className="bg-caption text-(--text-muted)">{f.label}</dt>
-                      <dd className={text ? 'm-0 mt-0.5 bg-body font-semibold text-(--text-primary) break-words' : 'm-0 mt-0.5 bg-body text-(--text-disabled)'}>{text || '—'}</dd>
+                      <dd className={text ? 'm-0 mt-0.5 whitespace-pre-line bg-body font-semibold text-(--text-primary) break-words' : 'm-0 mt-0.5 bg-body text-(--text-disabled)'}>{text || '—'}</dd>
                     </div>
                   </div>
                 );

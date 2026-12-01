@@ -59,6 +59,18 @@ export function yesNoWords(field?: { type?: string; yesLabel?: string; noLabel?:
   return { yes: f?.yesLabel?.trim() || 'Yes', no: f?.noLabel?.trim() || 'No' };
 }
 
+export const MAX_LINKS_PER_FIELD = 10;
+
+/** How many links a question takes: one, unless the owner raised a link question's maximum. */
+export function maxLinksOf(field?: { type?: string; maxLinks?: number }): number {
+  return field?.type === 'url' ? Math.min(MAX_LINKS_PER_FIELD, Math.max(1, field.maxLinks ?? 1)) : 1;
+}
+
+/** The links in an answer, whether it was saved as one text or as a list. Blank boxes are left out. */
+export function linkList(value: unknown): string[] {
+  return (Array.isArray(value) ? value : [value]).map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
+}
+
 export interface UrlSettings {
   style: UrlPreviewStyle;
   display: UrlDisplay;
@@ -157,9 +169,16 @@ export function formatDateTime(value: string): string {
 
 // Address
 
-export const ADDRESS_PARTS = ['Street', 'City', 'State', 'ZIP / PIN'] as const;
+export const ADDRESS_PARTS = ['Flat / Shop no.', 'Street', 'City', 'State', 'ZIP / PIN', 'Country'] as const;
 
-/** Address answers are stored as four newline-separated lines (street, city, state, ZIP); empty lines are dropped for display. */
+/** An address answer line by line, in the order of ADDRESS_PARTS. Answers saved with four lines (street, city, state, ZIP) are read as such. */
+export function addressParts(value: unknown): string[] {
+  const lines = typeof value === 'string' && value ? value.split('\n') : [];
+  const placed = lines.length > 0 && lines.length <= 4 ? ['', ...lines] : lines;
+  return ADDRESS_PARTS.map((_, i) => placed[i] ?? '');
+}
+
+/** Address answers are stored as newline-separated lines, one per part; empty lines are dropped for display. */
 export const addressLines = (value: string): string[] => value.split('\n').map((l) => l.trim()).filter(Boolean);
 
 // Signature

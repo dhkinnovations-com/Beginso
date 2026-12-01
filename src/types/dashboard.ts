@@ -19,6 +19,8 @@ export interface ResponseLocation {
   lat: number;
   lng: number;
   count: number;
+  /** How far off the position may be, in km. Absent for responses located before it was recorded. */
+  accuracyKm?: number | null;
 }
 
 export interface DashboardAnalytics {

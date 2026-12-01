@@ -29,7 +29,8 @@ export default defineConfig({
   // builder page at once that compile alone can take most of a minute, and the specs themselves wait up to 60s for the page: with
   // Playwright's default 30s per test the first builder test timed out before its own wait could finish. A genuine hang still fails.
   timeout: 90_000,
-  reporter: 'list',
+  // On GitHub each failed test is also written on the run itself, readable without opening the log.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: `http://localhost:${APP_PORT}`,
     trace: 'retain-on-failure',

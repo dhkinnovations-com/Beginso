@@ -10,7 +10,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useNotificationActions } from '@/hooks/useNotificationActions';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
 import { resolveNotificationTarget } from '@/lib/notificationTarget';
-import type { AppNotification } from '@/types/notification';
+import { collapseRepeats, type NotificationItem } from '@/lib/notificationGroups';
 
 // The bell is the quick view (latest 10); the full history lives on the Notifications page.
 const BELL_LIMIT = 10;
@@ -31,7 +31,7 @@ export function NotificationBell({ scope = 'personal' }: NotificationBellProps) 
   const { data: unreadCount = 0 } = useUnreadCount(scope);
   const listQuery = useNotifications(scope, 'all', { limit: BELL_LIMIT, enabled: isOpen });
   const { markRead } = useNotificationActions(scope);
-  const notifications = listQuery.data?.pages[0]?.items ?? [];
+  const notifications = collapseRepeats(listQuery.data?.pages[0]?.items ?? []);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -54,8 +54,8 @@ export function NotificationBell({ scope = 'personal' }: NotificationBellProps) 
   }, [isOpen]);
 
   // Routing is the shared helper the Notifications page also uses.
-  function handleItemClick(notification: AppNotification) {
-    if (!notification.read) markRead.mutate(notification.id);
+  function handleItemClick(notification: NotificationItem) {
+    notification.unreadIds?.forEach((id) => markRead.mutate(id));
     setIsOpen(false);
     const target = resolveNotificationTarget(notification, scope);
     if (target) router.push(target);
@@ -86,7 +86,7 @@ export function NotificationBell({ scope = 'personal' }: NotificationBellProps) 
         <div
           role="menu"
           aria-label="Notifications"
-          className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 rounded-md border border-(--border-default) shadow-(--shadow-lg) bg-(--surface-card) focus:outline-none z-50 animate-fade-in"
+          className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-md border border-(--border-default) shadow-(--shadow-lg) bg-(--surface-card) focus:outline-none z-50 animate-fade-in"
         >
           <div className="px-4 py-3 border-b border-(--border-default)">
             <p className="bg-body-sm font-semibold text-(--text-primary)">Notifications</p>
@@ -117,9 +117,9 @@ export function NotificationBell({ scope = 'personal' }: NotificationBellProps) 
               <p className="bg-body-sm text-(--text-muted)">No notifications yet.</p>
             </div>
           ) : (
-            <ul className="max-h-96 overflow-y-auto divide-y divide-(--border-default)">
+            <ul className="max-h-96 overflow-y-auto divide-y divide-(--border-subtle)">
               {notifications.map((notification) => (
-                <NotificationRow key={notification.id} notification={notification} onSelect={handleItemClick} compact />
+                <NotificationRow key={notification.id} notification={notification} onSelect={handleItemClick} />
               ))}
             </ul>
           )}

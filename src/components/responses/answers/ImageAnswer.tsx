@@ -14,6 +14,8 @@ interface ImageAnswerProps {
   field?: FormField;
   files: IResponseFile[];
   compact?: boolean;
+  /** The builder's preview: every file shows this picture, and nothing is fetched. */
+  sampleUrl?: string;
 }
 
 // Smallest grid column per "Preview size" setting for several images; a single image is capped to this width
@@ -120,10 +122,11 @@ function Lightbox({ images, start, onClose }: { images: Shown[]; start: number; 
   );
 }
 
-export function ImageAnswer({ responseId, field, files, compact = false }: ImageAnswerProps) {
+export function ImageAnswer({ responseId, field, files, compact = false, sampleUrl }: ImageAnswerProps) {
   // The Table layout shows small thumbnails in a row; the full-size view is still one click away.
   const s = compact ? { ...imageSettings(field), previewSize: 'small' as const } : imageSettings(field);
-  const states = useFileBlobUrls(responseId, files.map((f) => f.id));
+  const loaded = useFileBlobUrls(responseId, sampleUrl ? [] : files.map((f) => f.id));
+  const states: typeof loaded = sampleUrl ? Object.fromEntries(files.map((f) => [f.id, { status: 'ready', url: sampleUrl }])) : loaded;
   const [openAt, setOpenAt] = useState<number | null>(null);
   const single = files.length === 1;
 

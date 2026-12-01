@@ -128,7 +128,7 @@ export const notificationKeys = {
   all: ['notifications'] as const,
   // Context-namespaced — `scope` is a workspace slug or 'personal' — so
   // switching context can never serve another context's rows or badge count.
-  list: (scope: string, filter: 'all' | 'unread' | 'mentions') => [...notificationKeys.all, 'list', scope, filter] as const,
+  list: (scope: string, filter: 'all' | 'unread' | 'responses' | 'mentions') => [...notificationKeys.all, 'list', scope, filter] as const,
   lists: (scope: string) => [...notificationKeys.all, 'list', scope] as const,
   unread: (scope: string) => [...notificationKeys.all, 'unread', scope] as const,
   unreadOfType: (scope: string, type: string) => [...notificationKeys.all, 'unread', scope, type] as const,

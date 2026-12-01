@@ -1,57 +1,87 @@
 'use client';
 
-import { AtSign, Bell, FilePenLine, FileText, KeyRound, PartyPopper, UserPlus } from 'lucide-react';
-import { formatRelativeTime } from '@/lib/formatters';
+import { AtSign, Bell, FilePenLine, HardDrive, Inbox, KeyRound, PartyPopper, Share2, UserPlus } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { formatRelativeTime, formatResponseDate } from '@/lib/formatters';
+import { describeNotification } from '@/lib/notificationContent';
+import type { NotificationItem } from '@/lib/notificationGroups';
 import { cn } from '@/lib/utils';
-import type { AppNotification } from '@/types/notification';
 
-// An unknown `type` falls back to a generic
-// row - a lookup with a `Bell` fallback rather than a Record a new value could not fully key.
-// Shared by the bell dropdown and the Notifications page.
-const TYPE_ICON: Partial<Record<string, typeof Bell>> = {
-  welcome: PartyPopper,
-  password_reset: KeyRound,
-  form_activity: FileText,
-  mention: AtSign,
-  assignment: UserPlus,
-  response_edited: FilePenLine,
+const TONE = {
+  accent: 'bg-(--accent-soft) text-(--accent-soft-text)',
+  info: 'bg-(--info-surface) text-(--info-text)',
+  success: 'bg-(--success-surface) text-(--success-text)',
+  warning: 'bg-(--warning-surface) text-(--warning-text)',
+  error: 'bg-(--error-surface) text-(--error-text)',
+} as const;
+
+// A notification that is not from a person has a picture and colour for its kind. An unknown `type` falls back to a bell.
+const KIND: Partial<Record<string, { icon: typeof Bell; tone: keyof typeof TONE }>> = {
+  form_activity: { icon: Inbox, tone: 'success' },
+  form_shared: { icon: Share2, tone: 'info' },
+  assignment: { icon: UserPlus, tone: 'accent' },
+  mention: { icon: AtSign, tone: 'accent' },
+  response_edited: { icon: FilePenLine, tone: 'warning' },
+  storage_warning: { icon: HardDrive, tone: 'error' },
+  welcome: { icon: PartyPopper, tone: 'success' },
+  password_reset: { icon: KeyRound, tone: 'warning' },
 };
 
 interface NotificationRowProps {
-  notification: AppNotification;
-  onSelect: (notification: AppNotification) => void;
-  /** Tighter padding for the bell dropdown. */
-  compact?: boolean;
+  notification: NotificationItem;
+  onSelect: (notification: NotificationItem) => void;
 }
 
-export function NotificationRow({ notification, onSelect, compact = false }: NotificationRowProps) {
-  const Icon = TYPE_ICON[notification.type] ?? Bell;
+/** The Recent responses row: avatar, a name over one line about it, and the time over the response's number. Used by the page and the bell. */
+export function NotificationRow({ notification, onSelect }: NotificationRowProps) {
+  const { icon: Icon, tone } = KIND[notification.type] ?? { icon: Bell, tone: 'accent' as const };
+  const { headline, sender, text, answer, reference } = describeNotification(notification);
+  const unread = !notification.read;
+
   return (
     <li>
       <button
         type="button"
         onClick={() => onSelect(notification)}
-        className={cn(
-          'flex min-h-10 w-full items-start gap-3 text-left transition-colors hover:bg-(--surface-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--border-focus)',
-          compact ? 'px-4 py-3' : 'px-4 py-3 sm:px-5',
-          !notification.read && 'bg-(--accent-soft)/50',
-        )}
+        className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-(--surface-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--border-focus)"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--accent-soft) text-(--accent-soft-text)">
-          <Icon size={16} aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5">
-            <span className="bg-body-sm font-semibold text-(--text-primary)">{notification.title}</span>
-            {!notification.read && (
+        {sender ? (
+          <Avatar size="sm" name={sender} alt="" aria-hidden="true" className="flex-none" />
+        ) : (
+          <span className={cn('flex size-8 flex-none items-center justify-center rounded-full', TONE[tone])}>
+            <Icon size={16} aria-hidden="true" />
+          </span>
+        )}
+
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-center gap-2">
+            <span className={cn('min-w-0 truncate bg-body-sm text-(--text-primary)', unread ? 'font-semibold' : 'font-medium')}>{headline}</span>
+            {notification.repeats && (
+              <span className="shrink-0 rounded-full bg-(--bg-sunken) px-2 bg-caption font-semibold text-(--text-secondary)">{notification.repeats} times</span>
+            )}
+            {unread && (
               <>
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--action-primary)" aria-hidden="true" />
+                <span className="size-2 shrink-0 rounded-full bg-(--action-primary)" aria-hidden="true" />
                 <span className="sr-only">Unread</span>
               </>
             )}
           </span>
-          <span className="mt-0.5 block bg-caption text-(--text-muted)">{notification.message}</span>
-          <span className="mt-1 block bg-caption text-(--text-muted)">{formatRelativeTime(notification.createdAt)}</span>
+          <span className="line-clamp-2 bg-caption text-(--text-muted) wrap-anywhere">
+            {text}
+            {answer && (
+              <>
+                {' · '}
+                <span className="font-medium text-(--text-secondary)">{answer.question}:</span> {answer.answer}
+              </>
+            )}
+          </span>
+        </span>
+
+        <span className="flex shrink-0 flex-col items-end gap-0.5">
+          <time className="bg-caption text-(--text-muted)" dateTime={notification.createdAt} title={formatResponseDate(notification.createdAt)}>
+            {formatRelativeTime(notification.createdAt)}
+          </time>
+          {reference && <span className="bg-caption text-(--text-muted)">{reference}</span>}
         </span>
       </button>
     </li>

@@ -69,7 +69,7 @@ export function PhotoCredits({ branding }: { branding: PublicFormBranding }) {
   const credits = creditsToShow(branding);
   if (credits.length === 0) return null;
   return (
-    <p className="flex flex-wrap justify-center gap-x-3 gap-y-2 px-4 pb-16 md:pb-20">
+    <p className="flex flex-wrap justify-center gap-x-3 gap-y-2 px-4 pb-2 md:pb-12">
       {credits.map((c) => (
         <span key={c.url} className="rounded-full bg-(--surface-card) px-5 py-2 text-center bg-body-sm text-(--text-secondary) shadow-(--shadow-sm)">
           Photo by{' '}
@@ -98,19 +98,20 @@ export function LookScope({ branding, className, children }: { branding: PublicF
 
 /** "Made with Beginso", under every form a respondent sees: the wordmark in a pill (readable on any page colour) that opens the main website.
  *  A new tab, so it never replaces a form someone is half way through, and works inside an embed iframe. On a phone it sits in the page, centred
- *  under the form: floating at the corner it covered the Submit button. From tablet width up there is room, so it floats at the bottom-right. */
+ *  under the form: floating at the corner it covered the Submit button. From tablet width up there is room, so it floats at the bottom-right
+ *  corner, 4px in. On both it is 4px from the bottom. */
 function MadeWithBeginso() {
   return (
-    <div className="flex justify-center px-4 pb-6 pt-2 md:fixed md:bottom-6 md:right-6 md:z-50 md:p-0">
+    <div className="flex justify-center p-1 md:fixed md:bottom-1 md:right-1 md:z-50 md:p-0">
       <a
         href="/"
         target="_blank"
         rel="noopener"
         aria-label="Made with Beginso (opens the Beginso website)"
-        className="inline-flex items-center gap-2.5 rounded-full border border-(--border-default) bg-(--surface-card) px-4 py-2 bg-body-sm text-(--text-muted) shadow-(--shadow-sm) transition-colors hover:text-(--text-primary)"
+        className="inline-flex items-center gap-2 rounded-full border border-(--border-default) bg-(--surface-card) px-3 py-1 bg-body-sm text-(--text-muted) shadow-(--shadow-sm) transition-colors hover:text-(--text-primary)"
       >
         Made with
-        <Wordmark height={24} />
+        <Wordmark height={20} />
       </a>
     </div>
   );

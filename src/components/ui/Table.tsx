@@ -101,7 +101,7 @@ export function Table<T>({
               <tr key={i}>
                 {columns.map((col) => (
                   <td key={col.key}>
-                    <span className="bg-skeleton bg-skeleton-text" />
+                    <span className="bg-skeleton bg-skeleton-text w-3/4" />
                   </td>
                 ))}
               </tr>
