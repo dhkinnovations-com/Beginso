@@ -150,7 +150,7 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
             <section key={group.label} aria-labelledby={`notif-group-${group.label}`} className="flex flex-col gap-2">
               <h2 id={`notif-group-${group.label}`} className="bg-overline text-(--text-muted)">{group.label}</h2>
               <Card padded={false} className="overflow-hidden">
-                <ul className="divide-y divide-(--border-default)">
+                <ul className="divide-y divide-(--border-subtle)">
                   {collapseRepeats(group.items).map((n) => (
                     <NotificationRow key={n.id} notification={n} onSelect={handleSelect} />
                   ))}

@@ -117,9 +117,9 @@ export function NotificationBell({ scope = 'personal' }: NotificationBellProps) 
               <p className="bg-body-sm text-(--text-muted)">No notifications yet.</p>
             </div>
           ) : (
-            <ul className="max-h-96 overflow-y-auto divide-y divide-(--border-default)">
+            <ul className="max-h-96 overflow-y-auto divide-y divide-(--border-subtle)">
               {notifications.map((notification) => (
-                <NotificationRow key={notification.id} notification={notification} onSelect={handleItemClick} compact />
+                <NotificationRow key={notification.id} notification={notification} onSelect={handleItemClick} />
               ))}
             </ul>
           )}
