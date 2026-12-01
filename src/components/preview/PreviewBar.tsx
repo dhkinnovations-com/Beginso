@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, Eye, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { Eye, Monitor, Smartphone, Tablet, X } from 'lucide-react';
 import { SegmentedRadio } from '@/components/ui/SegmentedRadio';
 import type { PreviewDevice } from './DeviceToggle';
 
@@ -33,26 +33,26 @@ export function DeviceSwitch({ device, onChange }: { device: PreviewDevice; onCh
 export function PreviewBar({ device, onDeviceChange, backHref, unsaved = false }: PreviewBarProps) {
   return (
     <div className={FLOATING_BAR}>
+      <span
+        title={unsaved ? 'Only you can see these changes. Save them in the editor to keep them. Nothing is submitted.' : 'Respondents see this exactly as shown. Nothing is submitted.'}
+        className="flex items-center gap-1.5 px-3 bg-body-sm font-semibold"
+      >
+        <Eye size={14} aria-hidden="true" />
+        Preview
+        {unsaved && <span className="rounded-full bg-(--warning-surface) px-2 py-0.5 bg-caption font-semibold whitespace-nowrap text-(--warning-text)">Unsaved changes</span>}
+      </span>
+      {/* A phone's own screen is the narrow view already. */}
+      <div className="hidden md:flex">
+        <DeviceSwitch device={device} onChange={onDeviceChange} />
+      </div>
       <Link
         href={backHref}
         aria-label="Back to editor"
         title="Back to editor"
         className="flex size-11 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--surface-hover) hover:text-(--text-primary) md:size-9"
       >
-        <ArrowLeft size={18} aria-hidden="true" />
+        <X size={18} aria-hidden="true" />
       </Link>
-      {/* A phone's own screen is the narrow view already. */}
-      <div className="hidden md:flex">
-        <DeviceSwitch device={device} onChange={onDeviceChange} />
-      </div>
-      <span
-        title={unsaved ? 'Only you can see these changes. Save them in the editor to keep them. Nothing is submitted.' : 'Respondents see this exactly as shown. Nothing is submitted.'}
-        className="flex items-center gap-1.5 px-2 bg-body-sm font-semibold"
-      >
-        <Eye size={14} aria-hidden="true" />
-        Preview
-        {unsaved && <span className="rounded-full bg-(--warning-surface) px-2 py-0.5 bg-caption font-semibold whitespace-nowrap text-(--warning-text)">Unsaved changes</span>}
-      </span>
     </div>
   );
 }
