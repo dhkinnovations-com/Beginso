@@ -79,6 +79,38 @@ for (const viewport of [{ width: 1440, height: 800 }, { width: 768, height: 800 
   });
 }
 
+test('a choice question: each option arrives selected, and a click on a default one selects it, in a real browser', async ({ page, context }) => {
+  await installBackend(context);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/forms/${FORM_ID}/edit`);
+  const add = page.locator('button[aria-haspopup="menu"]').filter({ hasText: 'Add field' });
+  await expect(add).toBeVisible({ timeout: 60000 });
+  await add.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  await add.click();
+  await page.getByRole('menuitem', { name: 'Dropdown', exact: true }).click();
+  const focused = page.locator('input:focus');
+  await expect(focused).toHaveValue('Dropdown');
+  await page.keyboard.type('Colour');
+  await page.keyboard.press('Enter');
+
+  const selection = () => page.evaluate(() => {
+    const el = document.activeElement as HTMLInputElement;
+    return el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0);
+  });
+  // the option a new question starts with: one click selects it (the mouse-up must not undo that)
+  await page.locator('input[value="Option 1"]').click();
+  await expect.poll(selection).toBe('Option 1');
+  await page.keyboard.type('Red');
+  await page.getByRole('button', { name: 'Add option' }).click();
+  await expect.poll(selection).toBe('Option 2');
+  await page.keyboard.type('Blue');
+  await page.keyboard.press('Enter');
+  await expect.poll(selection).toBe('Option 3');
+  await page.keyboard.type('Green');
+  for (const name of ['Red', 'Blue', 'Green']) await expect(page.locator(`input[value="${name}"]`)).toBeVisible();
+});
+
 test('390px: there is one "Add field" button, the bar at the bottom', async ({ page, context }) => {
   await installBackend(context);
   await page.setViewportSize({ width: 390, height: 780 });
