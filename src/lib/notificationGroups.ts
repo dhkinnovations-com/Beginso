@@ -2,9 +2,36 @@ import type { AppNotification } from '@/types/notification';
 
 export type NotificationGroupLabel = 'Today' | 'This week' | 'Earlier';
 
+/** A row of the list: one notification, or several that say exactly the same thing. */
+export interface NotificationItem extends AppNotification {
+  /** How many the row stands for, when more than one. */
+  repeats?: number;
+  /** The unread ones among them: opening the row reads them all. */
+  unreadIds?: string[];
+}
+
 export interface NotificationGroup {
   label: NotificationGroupLabel;
   items: AppNotification[];
+}
+
+/** Neighbours with the same kind, form and words become one row (a form shared again and again). Responses are never merged: each is its own. */
+export function collapseRepeats(items: AppNotification[]): NotificationItem[] {
+  const rows: NotificationItem[] = [];
+  for (const n of items) {
+    const last = rows[rows.length - 1];
+    const same = last && !n.responseId && !last.responseId && last.type === n.type && last.formId === n.formId && last.message === n.message;
+    if (!same) {
+      rows.push({ ...n, unreadIds: n.read ? [] : [n.id] });
+      continue;
+    }
+    last.repeats = (last.repeats ?? 1) + 1;
+    if (!n.read) {
+      last.read = false;
+      last.unreadIds!.push(n.id);
+    }
+  }
+  return rows;
 }
 
 // Calendar day number (UTC-epoch days) of `date` as seen in `timeZone`.

@@ -25,6 +25,7 @@ export const notificationsService = {
           limit: params.limit ?? PAGE_LIMIT,
           ...(params.filter === 'unread' ? { unread: true } : {}),
           ...(params.filter === 'mentions' ? { type: 'mention' } : {}),
+          ...(params.filter === 'responses' ? { type: 'form_activity' } : {}),
           ...(params.cursor ? { cursor: params.cursor } : {}),
         },
       })
