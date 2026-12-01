@@ -1,49 +1,104 @@
 /**
  * Address, DateTime and Phone renderers — each packs several inputs into ONE stored string.
  */
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AddressRenderer } from '@/components/public-form/fields/AddressRenderer';
 import { DateTimeRenderer } from '@/components/public-form/fields/DateTimeRenderer';
 import { PhoneRenderer } from '@/components/public-form/fields/PhoneRenderer';
 import { Harness, makeField, readValues } from './harness';
+import { buildPublicFormSchema } from '@/lib/schemas/publicFormSchema';
+
+// the real lists; only the visitor's country is chosen by the test
+const visitor = vi.hoisted(() => ({ code: '' }));
+vi.mock('@/lib/countries', async (original) => ({ ...(await original<typeof import('@/lib/countries')>()), visitorCountry: async () => visitor.code }));
 
 const values = () => readValues(screen.getByTestId('values'));
 
 describe('AddressRenderer', () => {
   const field = makeField({ type: 'address', label: 'Home address' });
+  const show = (value?: string) => render(<Harness Renderer={AddressRenderer} field={field} defaultValues={value === undefined ? undefined : { f1: value }} />);
+  // the lists are loaded after the first draw
+  const listed = () => waitFor(() => expect(screen.getByLabelText('Country').tagName).toBe('SELECT'));
 
-  it('renders four labelled inputs inside a named group', () => {
-    render(<Harness Renderer={AddressRenderer} field={field} />);
+  beforeEach(() => {
+    visitor.code = '';
+  });
+
+  it('renders six labelled boxes inside a named group', () => {
+    show();
     expect(screen.getByRole('group', { name: 'Home address' })).toBeInTheDocument();
-    for (const part of ['Street', 'City', 'State', 'ZIP / PIN']) {
+    for (const part of ['Flat / Shop no.', 'Street', 'City', 'State', 'ZIP / PIN', 'Country']) {
       expect(screen.getByLabelText(part)).toBeInTheDocument();
     }
   });
 
-  it('stores the parts as four newline-separated lines', async () => {
-    render(<Harness Renderer={AddressRenderer} field={field} />);
+  it('stores the parts as newline-separated lines, in order', async () => {
+    show();
+    await userEvent.type(screen.getByLabelText('Flat / Shop no.'), 'Shop 4');
     await userEvent.type(screen.getByLabelText('Street'), '1 Main');
     await userEvent.type(screen.getByLabelText('City'), 'Pune');
-    expect(values()).toEqual({ f1: '1 Main\nPune\n\n' });
+    expect(values()).toEqual({ f1: 'Shop 4\n1 Main\nPune\n\n\n' });
   });
 
-  it('restores each line into its own input', () => {
-    render(<Harness Renderer={AddressRenderer} field={field} defaultValues={{ f1: '1 Main\nPune\nMH\n411001' }} />);
+  it('the country list offers its states, and another country empties the state', async () => {
+    show();
+    await listed();
+    expect(screen.getByLabelText('State').tagName).toBe('INPUT'); // no country yet
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'India');
+    expect(within(screen.getByLabelText('State')).getAllByRole('option')).toHaveLength(37); // 36 and the placeholder
+    await userEvent.selectOptions(screen.getByLabelText('State'), 'Maharashtra');
+    expect(values()).toEqual({ f1: '\n\n\nMaharashtra\n\nIndia' });
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'Nepal');
+    expect(values()).toEqual({ f1: '\n\n\n\n\nNepal' });
+  });
+
+  it('pre-selects the visitor\'s country, which alone is not an answer', async () => {
+    visitor.code = 'IN';
+    show();
+    await waitFor(() => expect(screen.getByLabelText('Country')).toHaveValue('India'));
+    expect(values()).toEqual({});
+    await userEvent.type(screen.getByLabelText('City'), 'Pune');
+    expect(values()).toEqual({ f1: '\n\nPune\n\n\nIndia' });
+    await userEvent.clear(screen.getByLabelText('City'));
+    expect(values()).toEqual({ f1: '' });
+  });
+
+  it('a person who removes the suggested country keeps it removed', async () => {
+    visitor.code = 'IN';
+    show();
+    await waitFor(() => expect(screen.getByLabelText('Country')).toHaveValue('India'));
+    await userEvent.selectOptions(screen.getByLabelText('Country'), '');
+    await userEvent.type(screen.getByLabelText('City'), 'Pune');
+    expect(values()).toEqual({ f1: '\n\nPune\n\n\n' });
+  });
+
+  it('reads an answer saved with four lines, keeping a state the list does not have', async () => {
+    visitor.code = 'IN';
+    show('1 Main\nPune\nMH\n411001');
+    expect(screen.getByLabelText('Flat / Shop no.')).toHaveValue('');
     expect(screen.getByLabelText('Street')).toHaveValue('1 Main');
     expect(screen.getByLabelText('City')).toHaveValue('Pune');
-    expect(screen.getByLabelText('State')).toHaveValue('MH');
     expect(screen.getByLabelText('ZIP / PIN')).toHaveValue('411001');
+    await waitFor(() => expect(screen.getByLabelText('State').tagName).toBe('SELECT'));
+    expect(screen.getByLabelText('State')).toHaveValue('MH');
   });
 
   it('collapses to an empty answer once every part is cleared', async () => {
-    render(<Harness Renderer={AddressRenderer} field={field} defaultValues={{ f1: 'X\n\n\n' }} />);
+    show('\nX\n\n\n\n');
     await userEvent.clear(screen.getByLabelText('Street'));
     expect(values()).toEqual({ f1: '' });
   });
 
-  it('caps each part at 120 characters and disables when asked', () => {
+  it('a required address needs more than a country', () => {
+    const check = (value: string) => buildPublicFormSchema([makeField({ type: 'address', required: true })], new Set()).safeParse({ f1: value }).success;
+    expect(check('\n\n\n\n\nIndia')).toBe(false);
+    expect(check('\n\nPune\n\n\nIndia')).toBe(true);
+    expect(check('1 Main\nPune\n\n')).toBe(true);
+  });
+
+  it('caps each typed part at 120 characters and disables when asked', () => {
     render(<Harness Renderer={AddressRenderer} field={field} disabled />);
     const street = screen.getByLabelText('Street');
     expect(street).toHaveAttribute('maxlength', '120');

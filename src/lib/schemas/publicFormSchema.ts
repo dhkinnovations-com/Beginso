@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { FormField } from '@/types/form';
-import { safeHttpUrl } from '@/lib/fieldDisplay';
+import { addressParts, safeHttpUrl } from '@/lib/fieldDisplay';
 
 /**
  * Builds a Zod schema for a subset of fields (visible fields on the current page,
@@ -141,10 +141,10 @@ export function buildPublicFormSchema(
         break;
       }
       case 'address': {
-        // Stored as four newline-separated lines; "required" means at least one of them is filled in.
-        const base = z.string().max(500, 'Address is too long.');
+        // Newline-separated lines; "required" means one of them besides the country (which may be pre-selected) is filled in.
+        const base = z.string().max(800, 'Address is too long.');
         schema = field.required
-          ? z.preprocess((v) => (v === undefined || v === null ? '' : v), base.refine((v) => v.replace(/\s/g, '') !== '', 'This field is required'))
+          ? z.preprocess((v) => (v === undefined || v === null ? '' : v), base.refine((v) => addressParts(v).slice(0, -1).some((part) => part.trim() !== ''), 'This field is required'))
           : base.optional();
         break;
       }
