@@ -6,7 +6,8 @@ import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { eventsService } from '@/services/events';
 import { activityKeys } from '@/lib/queryKeys';
-import { PageHeader, Alert, Button, Skeleton, FilterChips, FilterMenu, Toolbar } from '@/components/ui';
+import { PageHeader, Alert, Button, FilterChips, FilterMenu, Toolbar } from '@/components/ui';
+import { RowListSkeleton } from '@/components/ui/PageSkeletons';
 import { formatRelativeTime } from '@/lib/formatters';
 import { useEventAvatars } from '@/hooks/useEventAvatars';
 import { ActivityFeed, ACTIVITY_CATEGORY_LABEL, categoryOf, type ActivityCategory } from '@/components/workspaces/ActivityFeed';
@@ -61,11 +62,7 @@ export default function WorkspaceActivityPage() {
 
       <div className="flex flex-col gap-4">
         {isLoading ? (
-          <div className="flex flex-col gap-3" aria-label="Loading activity">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} variant="text" width="100%" height={44} />
-            ))}
-          </div>
+          <RowListSkeleton rows={8} label="Loading activity" />
         ) : isError ? (
           <Alert variant="error" title="We could not load activity.">
             <Button variant="secondary" size="small" onClick={() => void refetch()}>

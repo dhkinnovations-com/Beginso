@@ -37,7 +37,7 @@ export function AuditTable({ events, isLoading, avatarOf }: AuditTableProps) {
                 <tr key={i} aria-hidden="true">
                   {[0, 1, 2].map((col) => (
                     <td key={col}>
-                      <span className="bg-skeleton bg-skeleton-text" />
+                      <span className="bg-skeleton bg-skeleton-text w-3/4" />
                     </td>
                   ))}
                 </tr>

@@ -184,6 +184,47 @@ export function CardGridSkeleton({ count = 6, media = false, columns = 3, label,
   );
 }
 
+/** Plain rows in a card: a round or square mark, two lines and something short at the right (notifications, trash, exports). */
+export function RowListSkeleton({ rows = 5, label }: { rows?: number; label?: string }) {
+  return (
+    <SkeletonRegion label={label}>
+      <Card padded={false} className="divide-y divide-(--border-subtle) overflow-hidden" aria-hidden="true">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+            <Skeleton variant="circle" width={36} height={36} className="flex-none" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton variant="text" width="35%" height={13} />
+              <Skeleton variant="text" width="60%" height={11} />
+            </div>
+            <Skeleton variant="text" width={72} height={12} className="flex-none max-sm:hidden" />
+          </div>
+        ))}
+      </Card>
+    </SkeletonRegion>
+  );
+}
+
+/** A form's Overview below its header: the stat cards, the share banner, recent responses beside the details, then the activity. */
+export function OverviewBodySkeleton() {
+  return (
+    <SkeletonRegion label="Loading form overview" className="@container flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-4" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <KpiCardSkeleton key={i} />
+        ))}
+      </div>
+      <Skeleton variant="block" width="100%" height={128} className="rounded-2xl" />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3" aria-hidden="true">
+        <div className="xl:col-span-2">
+          <ListCardSkeleton rows={4} />
+        </div>
+        <ListCardSkeleton rows={4} />
+      </div>
+      <ActivityCardSkeleton rows={4} />
+    </SkeletonRegion>
+  );
+}
+
 /** A filter/search row above a list: a few chips on the left, a search box on the right. */
 export function ToolbarSkeleton() {
   return (
