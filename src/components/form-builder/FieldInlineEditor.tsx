@@ -8,7 +8,7 @@ import { SegmentedRadio } from '@/components/ui/SegmentedRadio';
 import { Select } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
 import { ChevronDown } from 'lucide-react';
-import { CURRENCY_OPTIONS, MAX_IMAGES_PER_FIELD, currencyOf, imageSettings, urlSettings } from '@/lib/fieldDisplay';
+import { CURRENCY_OPTIONS, MAX_IMAGES_PER_FIELD, MAX_LINKS_PER_FIELD, currencyOf, imageSettings, maxLinksOf, urlSettings } from '@/lib/fieldDisplay';
 import { OptionsEditor } from './OptionsEditor';
 
 // Helpers
@@ -428,6 +428,57 @@ function ImageDisplaySection({
   );
 }
 
+/** A "Maximum …" number from 1 to `max`, applied when the box is left. */
+function MaxCountInput({ id, label, value, max, onCommit }: { id: string; label: string; value: number; max: number; onCommit: (count: number) => void }) {
+  const [text, setText] = useState(String(value));
+
+  return (
+    <div className="max-w-48">
+      <Input
+        id={id}
+        label={label}
+        type="number"
+        min={1}
+        max={max}
+        step={1}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => {
+          const entered = Number(text);
+          const count = Number.isFinite(entered) ? Math.min(max, Math.max(1, Math.floor(entered))) : value;
+          setText(String(count));
+          onCommit(count);
+        }}
+      />
+    </div>
+  );
+}
+
+function LinkLimitSection({
+  field,
+  onUpdate,
+}: {
+  field: Extract<FormField, { type: 'url' }>;
+  onUpdate: (fieldId: string, updates: Partial<FormField>) => void;
+}) {
+  const max = maxLinksOf(field);
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <MaxCountInput
+        id={`${field.fieldId}-max-links`}
+        label="Maximum links"
+        value={max}
+        max={MAX_LINKS_PER_FIELD}
+        onCommit={(count) => onUpdate(field.fieldId, { maxLinks: count > 1 ? count : undefined } as Partial<FormField>)}
+      />
+      <p className="bg-caption text-(--text-muted)">
+        {max > 1 ? `The form shows one box; the + button adds the next, up to ${max}.` : 'Raise this to let people add more than one link.'}
+      </p>
+    </div>
+  );
+}
+
 function ImageLimitSection({
   field,
   onUpdate,
@@ -437,30 +488,16 @@ function ImageLimitSection({
 }) {
   const uid = field.fieldId;
   const s = imageSettings(field);
-  const [maxImagesInput, setMaxImagesInput] = useState(String(s.maxImages));
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="max-w-48">
-        <Input
-          id={`${uid}-max-images`}
-          label="Maximum images"
-          type="number"
-          min={1}
-          max={MAX_IMAGES_PER_FIELD}
-          step={1}
-          value={maxImagesInput}
-          onChange={(e) => setMaxImagesInput(e.target.value)}
-          onBlur={() => {
-            const entered = Number(maxImagesInput);
-            const maxImages = Number.isFinite(entered)
-              ? Math.min(MAX_IMAGES_PER_FIELD, Math.max(1, Math.floor(entered)))
-              : s.maxImages;
-            setMaxImagesInput(String(maxImages));
-            onUpdate(uid, { allowMultiple: maxImages > 1, maxImages: maxImages > 1 ? maxImages : undefined } as Partial<FormField>);
-          }}
-        />
-      </div>
+      <MaxCountInput
+        id={`${uid}-max-images`}
+        label="Maximum images"
+        value={s.maxImages}
+        max={MAX_IMAGES_PER_FIELD}
+        onCommit={(maxImages) => onUpdate(uid, { allowMultiple: maxImages > 1, maxImages: maxImages > 1 ? maxImages : undefined } as Partial<FormField>)}
+      />
       <p className="bg-caption text-(--text-muted)">JPG, PNG or WebP · up to {s.maxSizeMb} MB each.</p>
     </div>
   );
@@ -573,7 +610,12 @@ export function FieldInlineEditor({ field, onUpdate, onUpdateOptions, section }:
             </PanelSection>
           )}
 
-          {content && field.type === 'url' && <UrlDisplaySection field={field} onUpdate={onUpdate} />}
+          {content && field.type === 'url' && (
+            <>
+              <LinkLimitSection field={field} onUpdate={onUpdate} />
+              <UrlDisplaySection field={field} onUpdate={onUpdate} />
+            </>
+          )}
 
           {validation && (field.type === 'short_text' || field.type === 'long_text') && (
             <PanelSection label="Max length">

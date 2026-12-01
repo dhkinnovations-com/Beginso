@@ -107,6 +107,7 @@ export interface CurrencyField extends BaseField, NumberConstraints {
 
 export interface UrlField extends BaseField {
   type: 'url';
+  maxLinks?: number;                 // 2 to 10: how many links the answer takes. Unset = one
   urlPreviewStyle?: UrlPreviewStyle; // default 'rich'
   urlDisplay?: UrlDisplay;           // default 'card'
   urlPreviewPosition?: ImagePreviewPosition; // default 'inline' (older forms keep their layout)

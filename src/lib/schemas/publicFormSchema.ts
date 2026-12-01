@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { FormField } from '@/types/form';
-import { safeHttpUrl } from '@/lib/fieldDisplay';
+import { linkList, maxLinksOf, safeHttpUrl } from '@/lib/fieldDisplay';
 
 /**
  * Builds a Zod schema for a subset of fields (visible fields on the current page,
@@ -120,6 +120,19 @@ export function buildPublicFormSchema(
       }
       case 'url': {
         const valid = (v: string) => v === '' || safeHttpUrl(v) !== null;
+        const max = maxLinksOf(field);
+        if (max > 1) {
+          // Several boxes, one answer: the list of what was typed, blank boxes dropped. The message sits on the question, not on one box.
+          const list = z
+            .array(z.string(), { error: 'This field is required' })
+            .max(max, `You can add up to ${max} links.`)
+            .refine((links) => links.every(valid), 'Please enter a valid web address starting with http:// or https://.');
+          schema = z.preprocess((v) => {
+            const links = linkList(v);
+            return links.length > 0 ? links : undefined;
+          }, field.required ? list : list.optional());
+          break;
+        }
         const base = (field.required ? z.string().min(1, 'This field is required') : z.string()).refine(valid, 'Please enter a valid web address starting with http:// or https://.');
         schema = field.required ? base : base.optional();
         break;
