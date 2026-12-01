@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { FieldInlineEditor } from '@/components/form-builder/FieldInlineEditor';
 import { makeField } from './builderTestUtils';
 import type { FormField } from '@/types/form';
@@ -234,6 +235,36 @@ describe('FieldInlineEditor: text-like fields', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Shape' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Size' })).not.toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: 'Position' })).toBeInTheDocument();
+  });
+});
+
+describe('FieldInlineEditor: the preview of how an answer will look', () => {
+  const show = (field: FormField) =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FieldInlineEditor field={field} onUpdate={vi.fn()} onUpdateOptions={vi.fn()} />
+      </QueryClientProvider>
+    );
+  const preview = () => screen.getByRole('figure');
+
+  it.each([
+    ['url', 'How links look in responses'],
+    ['image_upload', 'How images look in responses'],
+  ] as const)('%s: is drawn once the section is open, and cannot be clicked', async (type, title) => {
+    show(makeField(type));
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText(title));
+    await waitFor(() => expect(preview()).toHaveTextContent('Preview in a response'));
+    expect(preview().querySelector('img')).toHaveAttribute('src', '/form-pictures/dusk-waves.jpg');
+    expect(preview().querySelector('[inert]')).not.toBeNull();
+  });
+
+  it('follows the choices: plain text shows the address instead of the card', async () => {
+    show({ ...makeField('url'), urlPreviewStyle: 'text' } as FormField);
+    await userEvent.click(screen.getByText('How links look in responses'));
+    await waitFor(() => expect(preview()).toHaveTextContent('https://example.com/your-page'));
+    expect(preview()).not.toHaveTextContent('Your page title');
+    expect(preview().querySelector('img')).toBeNull();
   });
 });
 
