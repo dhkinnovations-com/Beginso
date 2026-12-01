@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext } from '@playwright/test';
 
 /**
- * The + under the last question, in a real browser (focus and scrolling cannot be measured in jsdom): one click adds a short text at the
- * end, it is on screen with its label selected, typing names it, and it is saved.
+ * "Add field" under the last question, in a real browser (focus, scrolling and where the menu opens cannot be measured in jsdom): the list of
+ * types opens on screen, the chosen one is added at the end with its label selected, typing names it, and it is saved.
  */
 const FORM_ID = 'e2e-add-text';
 
@@ -32,16 +32,27 @@ async function installBackend(context: BrowserContext) {
   return { saved };
 }
 
-for (const viewport of [{ width: 1440, height: 800 }, { width: 390, height: 780 }]) {
-  test(`${viewport.width}px: the + adds a short text at the end, ready to type its question`, async ({ page, context }) => {
+for (const viewport of [{ width: 1440, height: 800 }, { width: 768, height: 800 }]) {
+  test(`${viewport.width}px: "Add field" adds the chosen type at the end, ready to type its question`, async ({ page, context }) => {
     const backend = await installBackend(context);
     await page.setViewportSize(viewport);
     await page.goto(`/forms/${FORM_ID}/edit`);
-    const add = page.getByRole('button', { name: 'Add short text' });
+    const add = page.locator('button[aria-haspopup="menu"]').filter({ hasText: 'Add field' });
+    // A menu closes when the page scrolls, and a scroll's event arrives a frame later: bring the button into view first, as a person does.
+    const open = async () => {
+      await add.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      await add.click();
+    };
+    const pick = async (type: string) => {
+      await open();
+      const choice = page.getByRole('menuitem', { name: type, exact: true });
+      await expect(choice).toBeInViewport();
+      await choice.click();
+    };
     await expect(add).toBeVisible({ timeout: 60000 });
 
-    await add.scrollIntoViewIfNeeded();
-    await add.click();
+    await pick('Short Text');
     // the label that has the cursor (a card that is still folding away keeps its own for a moment)
     const label = page.locator('input[placeholder="Field label"]:focus');
     await expect(label).toHaveValue('Short Text');
@@ -50,9 +61,11 @@ for (const viewport of [{ width: 1440, height: 800 }, { width: 390, height: 780 
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Select Your city field' })).toBeVisible();
 
-    // again, straight away: the next one goes under it
-    await add.click();
-    await expect(label).toHaveValue('Short Text');
+    // again, straight away: the next one goes under it, of another type, found by typing
+    await open();
+    await page.getByRole('searchbox', { name: 'Search field types' }).last().fill('phone');
+    await page.keyboard.press('Enter');
+    await expect(label).toHaveValue(/Phone/);
     await page.keyboard.type('Your role');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: /^Select .* field$/ })).toHaveCount(10);
@@ -61,7 +74,15 @@ for (const viewport of [{ width: 1440, height: 800 }, { width: 390, height: 780 
     await expect.poll(() => backend.saved.length).toBeGreaterThan(0);
     expect(backend.saved.at(-1)!.slice(-2)).toEqual([
       { type: 'short_text', label: 'Your city', order: 8 },
-      { type: 'short_text', label: 'Your role', order: 9 },
+      { type: 'phone', label: 'Your role', order: 9 },
     ]);
   });
 }
+
+test('390px: there is one "Add field" button, the bar at the bottom', async ({ page, context }) => {
+  await installBackend(context);
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto(`/forms/${FORM_ID}/edit`);
+  await expect(page.getByRole('button', { name: 'Select Question 1 field' })).toBeVisible({ timeout: 60000 });
+  await expect(page.getByRole('button', { name: 'Add field' }).filter({ visible: true })).toHaveCount(1);
+});

@@ -56,18 +56,22 @@ describe('BuildTabPanel', () => {
     expect(screen.getByLabelText('Page title (shown to respondents)')).toHaveValue('First page');
   });
 
-  it('the + under the questions adds a short text at the end and puts the cursor in its label, ready to type', async () => {
+  it('"Add field" under the questions lists the types, adds the chosen one at the end and puts the cursor in its label', async () => {
     renderPanel();
-    await userEvent.click(screen.getByRole('button', { name: 'Add short text' })); // on the empty page
-    await userEvent.click(screen.getByRole('button', { name: 'Add short text' })); // and under the first question
+    const pick = async (type: string) => {
+      await userEvent.click(screen.getByRole('button', { name: 'Add field', expanded: false })); // the one that opens the list
+      await userEvent.click(screen.getByRole('menuitem', { name: type }));
+    };
+    await pick('Email'); // on the empty page
+    await pick('Short Text'); // and under the first question
     const { fields, activeFieldId } = useBuilderStore.getState();
     expect(fields.map((f) => [f.type, f.pageId, f.order])).toEqual([
-      ['short_text', 'p1', 0],
+      ['email', 'p1', 0],
       ['short_text', 'p1', 1],
     ]);
     expect(activeFieldId).toBe(fields[1].fieldId); // the new one is the open one: the click did not close it
-    const label = await screen.findByPlaceholderText('Field label');
-    await waitFor(() => expect(label).toHaveFocus());
+    await waitFor(() => expect(document.activeElement).toHaveValue('Short Text'));
+    expect(document.activeElement).toHaveAttribute('placeholder', 'Field label');
     await userEvent.keyboard('Your name{Enter}');
     expect(useBuilderStore.getState().fields[1].label).toBe('Your name');
   });
@@ -152,7 +156,8 @@ describe('BuildTabPanel', () => {
   it('the mobile bar callback comes from the parent', async () => {
     const onAddField = vi.fn();
     renderPanel({ onAddField });
-    await userEvent.click(screen.getByRole('button', { name: /Add field/ }));
+    const bar = screen.getAllByRole('button', { name: /Add field/ }).find((b) => !b.hasAttribute('aria-haspopup'))!;
+    await userEvent.click(bar);
     expect(onAddField).toHaveBeenCalled();
   });
 });

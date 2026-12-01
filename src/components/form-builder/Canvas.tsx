@@ -6,33 +6,15 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useRef, useState } from 'react';
-import { Layout, Plus } from 'lucide-react';
-import type { FormField, LogicRule } from '@/types/form';
+import { Layout } from 'lucide-react';
+import type { FieldType, FormField, LogicRule } from '@/types/form';
+import { AddFieldMenu } from './FieldMoveMenus';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FieldCard } from './FieldCard';
 import { CanvasFormHeader } from './CanvasFormHeader';
 
 // Canvas droppable ID
 export const CANVAS_ID = 'builder-canvas';
-
-/** The + under the last question: one click adds a short text question. */
-function AddShortText({ onClick, className = '' }: { onClick: () => void; className?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation(); // a click that reaches the canvas closes the open card
-        onClick();
-      }}
-      className={`flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-dashed border-(--border-strong) px-5 bg-body-sm font-semibold text-(--text-secondary) transition-colors hover:border-(--border-focus) hover:bg-(--accent-soft) hover:text-(--accent-soft-text) focus-visible:outline-2 focus-visible:outline-(--border-focus) ${className}`}
-    >
-      <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-(--action-primary) text-(--text-on-brand)">
-        <Plus size={16} />
-      </span>
-      Add short text
-    </button>
-  );
-}
 
 // Droppable canvas inner component
 function DroppableCanvas({
@@ -45,9 +27,9 @@ function DroppableCanvas({
   onPageTitleChange,
   onPageDescriptionChange,
   onBackgroundClick,
-  onAddShortText,
+  onAddField,
 }: {
-  onAddShortText?: () => void;
+  onAddField?: (type: FieldType) => void;
   children: React.ReactNode;
   isEmpty: boolean;
   isOver: boolean;
@@ -90,13 +72,13 @@ function DroppableCanvas({
                   ? 'Release to drop the field here!'
                   : 'Pick a field type from the toolbox to add your first question.'
               }
-              actions={onAddShortText && <AddShortText onClick={onAddShortText} />}
+              actions={onAddField && <AddFieldMenu onAdd={onAddField} className="hidden w-56 sm:block" />}
             />
           </div>
         ) : (
           <>
             {children}
-            {onAddShortText && <AddShortText onClick={onAddShortText} className="mt-3 w-full" />}
+            {onAddField && <AddFieldMenu onAdd={onAddField} className="mt-3 hidden sm:block" />}
           </>
         )}
       </div>
@@ -125,8 +107,8 @@ interface CanvasProps {
   onAddLogicRule: (fieldId: string, rule: LogicRule) => void;
   onUpdateLogicRule: (oldFieldId: string, oldRuleIndex: number, newFieldId: string, rule: LogicRule) => void;
   onDeleteLogicRule: (fieldId: string, ruleIndex: number) => void;
-  /** Adds a short text question at the end of this page (the + under the last one). */
-  onAddShortText?: () => void;
+  /** Adds a question of the chosen type at the end of this page ("Add field" under the last one). */
+  onAddField?: (type: FieldType) => void;
   /** Which field (if any) a toolbox item is currently hovering over, and on which side */
   dragOverFieldId?: string | null;
   dragOverPosition?: 'above' | 'below' | null;
@@ -154,7 +136,7 @@ export function Canvas({
   onAddLogicRule,
   onUpdateLogicRule,
   onDeleteLogicRule,
-  onAddShortText,
+  onAddField,
   dragOverFieldId = null,
   dragOverPosition = null,
   isToolboxOver = false,
@@ -189,9 +171,9 @@ export function Canvas({
     setAnnouncement(`Moved ${moved.label} to position ${index + delta + 1} of ${visibleFields.length}`);
   }
 
-  function addShortText() {
-    onAddShortText?.();
-    // The new card is open by the next frame: its label is selected, so typing the question replaces "Short Text".
+  function addField(type: FieldType) {
+    onAddField?.(type);
+    // The new card is open by the next frame: its label is selected, so typing the question replaces the type's default name.
     requestAnimationFrame(() => {
       const label = listRef.current?.lastElementChild?.querySelector<HTMLInputElement>('input[placeholder="Field label"]');
       label?.focus({ preventScroll: true }); // the card brings itself into view once open
@@ -213,7 +195,7 @@ export function Canvas({
         onPageTitleChange={onPageTitleChange}
         onPageDescriptionChange={onPageDescriptionChange}
         onBackgroundClick={onFieldDeselect}
-        onAddShortText={onAddShortText && addShortText}
+        onAddField={onAddField && addField}
       >
         <SortableContext
           items={visibleFieldIds}
