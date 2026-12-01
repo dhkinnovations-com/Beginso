@@ -169,9 +169,16 @@ export function formatDateTime(value: string): string {
 
 // Address
 
-export const ADDRESS_PARTS = ['Street', 'City', 'State', 'ZIP / PIN'] as const;
+export const ADDRESS_PARTS = ['Flat / Shop no.', 'Street', 'City', 'State', 'ZIP / PIN', 'Country'] as const;
 
-/** Address answers are stored as four newline-separated lines (street, city, state, ZIP); empty lines are dropped for display. */
+/** An address answer line by line, in the order of ADDRESS_PARTS. Answers saved with four lines (street, city, state, ZIP) are read as such. */
+export function addressParts(value: unknown): string[] {
+  const lines = typeof value === 'string' && value ? value.split('\n') : [];
+  const placed = lines.length > 0 && lines.length <= 4 ? ['', ...lines] : lines;
+  return ADDRESS_PARTS.map((_, i) => placed[i] ?? '');
+}
+
+/** Address answers are stored as newline-separated lines, one per part; empty lines are dropped for display. */
 export const addressLines = (value: string): string[] => value.split('\n').map((l) => l.trim()).filter(Boolean);
 
 // Signature

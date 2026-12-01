@@ -27,6 +27,7 @@
     "@vercel/speed-insights": "^2.0.0",
     "axios": "1.20.0",
     "clsx": "2.1.1",
+    "country-region-data": "4.1.0",
     "firebase": "13.0.0",
     "leaflet": "^1.9.4",
     "leaflet.heat": "^1.0.1",

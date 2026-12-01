@@ -82,9 +82,9 @@ describe('FieldPreview', () => {
     expect(screen.getByText('Upload up to 10 images')).toBeInTheDocument();
   });
 
-  it('address previews all four parts', () => {
+  it('address previews every part', () => {
     render(<FieldPreview field={makeField('address')} />);
-    ['Street', 'City', 'State', 'ZIP / PIN'].forEach((p) => expect(screen.getByText(p)).toBeInTheDocument());
+    ['Flat / Shop no.', 'Street', 'City', 'State', 'ZIP / PIN', 'Country'].forEach((p) => expect(screen.getByText(p)).toBeInTheDocument());
   });
 
   it('rating is a decorative row of five stars', () => {

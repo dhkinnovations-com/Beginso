@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
 import { Alert } from '@/components/ui/Alert';
 import { Card } from '@/components/ui/Card';
+import { AddressBoxes } from '@/components/public-form/fields/AddressBoxes';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LinkList } from '@/components/public-form/fields/LinkList';
 import { linkList } from '@/lib/fieldDisplay';
@@ -102,6 +103,14 @@ export function SubmissionView({ fields, status, canEdit, readOnlyReason, onSave
   const control = (f: RespondLinkField) => {
     const id = `edit-${f.fieldId}`;
     const value = asText(draft[f.fieldId]);
+    if (f.type === 'address') {
+      return (
+        <div className="bg-field">
+          <span className="bg-label">{f.label}</span>
+          <AddressBoxes id={id} value={value} onChange={(next) => setDraft({ ...draft, [f.fieldId]: next })} inputClassName="bg-input" />
+        </div>
+      );
+    }
     if (f.options?.length && (f.type === 'dropdown' || f.type === 'multiple_choice')) {
       return (
         <Select id={id} label={f.label} value={value} onChange={(e) => setDraft({ ...draft, [f.fieldId]: e.target.value })}>

@@ -4,6 +4,8 @@ import { Calendar, CalendarClock, Clock, Image as ImageIcon, Link2, MapPin, PenL
 import type { FormField } from '@/types/form';
 import { currencyOf, currencySymbol, imageSettings, maxLinksOf, yesNoWords } from '@/lib/fieldDisplay';
 
+import { ADDRESS_PARTS } from '@/lib/fieldDisplay';
+
 // Live, non-interactive preview of a field's public-form appearance
 // Rendered inside FieldCard for every field, selected or not — shows what a
 // respondent would actually see, mirroring the field's current configuration
@@ -170,12 +172,11 @@ export function FieldPreview({ field }: { field: FormField }) {
     case 'address':
       return (
         <div className="grid grid-cols-2 gap-2">
-          <div className={`${inputPreviewClass} col-span-2`}>
-            <MapPin size={14} className="text-(--text-disabled) shrink-0" />
-            Street
-          </div>
-          {['City', 'State', 'ZIP / PIN'].map((part) => (
-            <div key={part} className={inputPreviewClass}>{part}</div>
+          {ADDRESS_PARTS.map((part, i) => (
+            <div key={part} className={i < 2 ? `${inputPreviewClass} col-span-2` : inputPreviewClass}>
+              {i === 0 && <MapPin size={14} className="text-(--text-disabled) shrink-0" />}
+              {part}
+            </div>
           ))}
         </div>
       );
