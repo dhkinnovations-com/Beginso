@@ -35,7 +35,7 @@ export interface SeriesMetric { label: string; series: number[]; labels?: string
 export interface SegmentMetric { label: string; segments: { label: string; value: number }[] }
 
 /** Where responses came from: one point per place, busiest first. `located` of `total` responses had a position. */
-export interface LocationMetric { label: string; points: { country: string; region: string | null; city: string | null; lat: number; lng: number; count: number }[]; located: number; total: number }
+export interface LocationMetric { label: string; points: { country: string; region: string | null; city: string | null; lat: number; lng: number; count: number; accuracyKm?: number | null }[]; located: number; total: number }
 
 /** Resolved data for the metrics a dashboard can show. Missing key = "unavailable". */
 export type MetricMap = Record<string, KpiData | SeriesMetric | SegmentMetric | LocationMetric | undefined>;

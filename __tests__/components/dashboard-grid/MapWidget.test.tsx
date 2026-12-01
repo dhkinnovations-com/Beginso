@@ -13,8 +13,14 @@ const leaflet = vi.hoisted(() => {
     scrollWheelZoom: { enable: vi.fn(), disable: vi.fn() },
   };
   const markers: { opts: { radius: number }; tooltip?: string }[] = [];
+  const areas: { at: number[]; radius: number }[] = [];
   const L = {
     map: vi.fn(() => mapObj),
+    circle: vi.fn((at: number[], opts: { radius: number }) => {
+      const area = { at, radius: opts.radius, addTo: () => area };
+      areas.push(area);
+      return area;
+    }),
     tileLayer: vi.fn(() => ({ addTo: vi.fn() })),
     circleMarker: vi.fn((_ll: number[], opts: { radius: number }) => {
       const m = { opts, tooltip: undefined as string | undefined, addTo: () => m, bindTooltip: (html: string) => { m.tooltip = html; } };
@@ -23,7 +29,7 @@ const leaflet = vi.hoisted(() => {
     }),
     featureGroup: vi.fn(() => ({ getBounds: () => ({ pad: (n: number) => `bounds-${n}` }) })),
   };
-  return { mapObj, markers, L };
+  return { mapObj, markers, areas, L };
 });
 vi.mock('leaflet', () => ({ default: leaflet.L }));
 vi.mock('leaflet/dist/leaflet.css', () => ({}));
@@ -45,6 +51,7 @@ async function loadMapWidget() {
 describe('MapWidget', () => {
   beforeEach(() => {
     leaflet.markers.length = 0;
+    leaflet.areas.length = 0;
     Object.values(leaflet.mapObj).forEach((v) => typeof v === 'function' && (v as ReturnType<typeof vi.fn>).mockClear());
     leaflet.L.map.mockClear();
     leaflet.L.tileLayer.mockClear();
@@ -96,9 +103,19 @@ describe('MapWidget', () => {
     await waitFor(() => expect(leaflet.markers).toHaveLength(2));
     expect(leaflet.markers[0].opts.radius).toBeCloseTo(10); // busiest = 4 + 6
     expect(leaflet.markers[1].opts.radius).toBeCloseTo(4 + 6 * Math.sqrt(1 / 4));
-    expect(leaflet.markers[0].tooltip).toBe('<strong>Pune, Maharashtra, India</strong><br/>4 responses');
-    expect(leaflet.markers[1].tooltip).toBe('<strong>France</strong><br/>1 response');
+    expect(leaflet.markers[0].tooltip).toBe('<strong>Pune, Maharashtra, India</strong><br/>4 responses<br/>Approximate: within about 20 km');
+    expect(leaflet.markers[1].tooltip).toBe('<strong>France</strong><br/>1 response<br/>Approximate: within about 20 km');
     expect(leaflet.mapObj.fitBounds).toHaveBeenCalledWith('bounds-0.3', { maxZoom: 6 });
+  });
+
+  it('draws each place as an approximate area, never narrower than 20 km, and says so', async () => {
+    const MapWidget = await loadMapWidget();
+    render(<MapWidget metric={metric({ points: [point({ accuracyKm: 5 }), point({ lat: 48, lng: 2, accuracyKm: 200 }), point({ lat: 1, lng: 1, accuracyKm: null })] })} />);
+    await waitFor(() => expect(leaflet.areas).toHaveLength(3));
+    expect(leaflet.areas.map((a) => a.radius)).toEqual([20_000, 200_000, 20_000]);
+    expect(leaflet.L.map).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 11 })); // no streets
+    expect(screen.getByText(/Places are approximate/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'MaxMind' })).toHaveAttribute('href', 'https://www.maxmind.com');
   });
 
   it('escapes HTML in place names', async () => {
