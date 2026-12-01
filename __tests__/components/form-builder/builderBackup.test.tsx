@@ -196,6 +196,8 @@ describe('what the builder says about them', () => {
   it('asks which version to keep when the form changed since', () => {
     const [onDiscard, onRestore] = [vi.fn(), vi.fn()];
     render(<UnsavedChangesNotice conflict={kept()} onDiscard={onDiscard} onRestore={onRestore} />);
+    // a question to be answered: only its two buttons, no X that would do nothing
+    expect(screen.queryByRole('button', { name: 'Close modal' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Use my changes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep the saved version' }));
     expect(onRestore).toHaveBeenCalled();

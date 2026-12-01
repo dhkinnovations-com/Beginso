@@ -15,12 +15,14 @@ export interface ModalProps {
   size?: "default" | "lg" | "xl";
   /** Opened from inside a drawer: shown above it (a drawer's own layer is 85, toasts are 90). */
   overDrawer?: boolean;
+  /** A question that has to be answered with one of its buttons: no X (give `onClose` nothing to do as well). */
+  hideClose?: boolean;
 }
 
 // beginso-ui.css classes — see src/styles/beginso-ui.css §14 OVERLAYS. Rendered via a portal
 // (react-dom's createPortal) so it's never clipped by an ancestor's overflow: hidden.
 // Focus trap shared with Drawer via useFocusTrap.
-export function Modal({ isOpen, onClose, title, description, children, size = "default", overDrawer }: ModalProps) {
+export function Modal({ isOpen, onClose, title, description, children, size = "default", overDrawer, hideClose }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   useFocusTrap(isOpen, onClose, modalRef);
 
@@ -47,14 +49,16 @@ export function Modal({ isOpen, onClose, title, description, children, size = "d
             <h2 id="modal-title">{title}</h2>
             {description && <p>{description}</p>}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="bg-btn bg-btn-ghost bg-btn-icon"
-          >
-            <X size={18} className="bg-icon" />
-          </button>
+          {!hideClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="bg-btn bg-btn-ghost bg-btn-icon shrink-0" // a long description must not squeeze it
+            >
+              <X size={18} className="bg-icon" />
+            </button>
+          )}
         </div>
         <div className="bg-modal-body">{children}</div>
       </div>
