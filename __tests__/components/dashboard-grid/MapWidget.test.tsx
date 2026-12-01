@@ -11,6 +11,7 @@ const leaflet = vi.hoisted(() => {
     remove: vi.fn(),
     invalidateSize: vi.fn(),
     scrollWheelZoom: { enable: vi.fn(), disable: vi.fn() },
+    attributionControl: { addAttribution: vi.fn() },
   };
   const markers: { opts: { radius: number }; tooltip?: string }[] = [];
   const areas: { at: number[]; radius: number }[] = [];
@@ -28,6 +29,8 @@ const leaflet = vi.hoisted(() => {
       return m;
     }),
     featureGroup: vi.fn(() => ({ getBounds: () => ({ pad: (n: number) => `bounds-${n}` }) })),
+    latLng: vi.fn((lat: number, lng: number) => ({ toBounds: (metres: number) => ({ lat, lng, metres }) })),
+    latLngBounds: vi.fn(() => ({ extend: vi.fn(), pad: (n: number) => `bounds-${n}` })),
   };
   return { mapObj, markers, areas, L };
 });
@@ -105,7 +108,7 @@ describe('MapWidget', () => {
     expect(leaflet.markers[1].opts.radius).toBeCloseTo(4 + 6 * Math.sqrt(1 / 4));
     expect(leaflet.markers[0].tooltip).toBe('<strong>Pune, Maharashtra, India</strong><br/>4 responses<br/>Approximate: within about 20 km');
     expect(leaflet.markers[1].tooltip).toBe('<strong>France</strong><br/>1 response<br/>Approximate: within about 20 km');
-    expect(leaflet.mapObj.fitBounds).toHaveBeenCalledWith('bounds-0.3', { maxZoom: 6 });
+    expect(leaflet.mapObj.fitBounds).toHaveBeenCalledWith('bounds-0.3', { maxZoom: 9 });
   });
 
   it('draws each place as an approximate area, never narrower than 20 km, and says so', async () => {
@@ -115,7 +118,8 @@ describe('MapWidget', () => {
     expect(leaflet.areas.map((a) => a.radius)).toEqual([20_000, 200_000, 20_000]);
     expect(leaflet.L.map).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 11 })); // no streets
     expect(screen.getByText(/Places are approximate/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'MaxMind' })).toHaveAttribute('href', 'https://www.maxmind.com');
+    expect(leaflet.mapObj.attributionControl.addAttribution).toHaveBeenCalledWith(expect.stringContaining('GeoLite by MaxMind'));
+    expect(screen.queryByText(/MaxMind/)).not.toBeInTheDocument(); // only in the map's credit corner
   });
 
   it('escapes HTML in place names', async () => {
