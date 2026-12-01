@@ -15,6 +15,13 @@ export interface AppNotification {
   /** Present on mention/assignment notifications — click routes to `…/inbox?responseId=`. */
   responseId?: string;
   formId?: string;
+  /** What the server adds where the reader may still open the form. */
+  form?: { title: string };
+  response?: { reference?: string | null; name?: string; email?: string; preview?: { question: string; answer: string }[] };
+  /** The response was deleted since. */
+  responseGone?: boolean;
+  /** form_shared: the role given. */
+  role?: string;
 }
 
 // One cursor page of the notifications list. `nextCursor` is additive on the
@@ -24,4 +31,4 @@ export interface NotificationPage {
   nextCursor: string | null;
 }
 
-export type NotificationFilter = 'all' | 'unread' | 'mentions';
+export type NotificationFilter = 'all' | 'unread' | 'responses' | 'mentions';

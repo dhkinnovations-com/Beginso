@@ -195,6 +195,43 @@ describe('NotificationsView', () => {
     expect(mockToast).toHaveBeenCalledWith('Could not mark notifications as read. Please try again.', 'error');
   });
 
+  it('a new response says who sent it, its number, a preview and the form', () => {
+    withItems([
+      note('a', {
+        formId: 'f1',
+        responseId: 'r1',
+        form: { title: 'Audit of Applications' },
+        response: { reference: 'DHKAUD0007', name: 'Asha Verma', email: 'asha@example.com', preview: [{ question: 'Project', answer: 'Beginso' }] },
+      }),
+    ]);
+    render(<NotificationsView scope="acme" />);
+    const row = screen.getByRole('button', { name: /New response from Asha Verma/ });
+    for (const text of ['DHKAUD0007 · asha@example.com', 'Project:', 'Beginso', 'Audit of Applications', 'View response']) expect(row).toHaveTextContent(text);
+    expect(row).not.toHaveTextContent('Message a');
+  });
+
+  it('merges identical neighbours into one row, and opening it reads them all', async () => {
+    withItems([
+      note('a', { type: 'form_shared', formId: 'f1', message: 'Piyush shared it', role: 'viewer' }),
+      note('b', { type: 'form_shared', formId: 'f1', message: 'Piyush shared it', title: 'Title a' }),
+      note('c', { type: 'form_shared', formId: 'f2', message: 'Piyush shared it' }),
+    ]);
+    render(<NotificationsView scope="personal" />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    const merged = screen.getByRole('button', { name: /Title a/ });
+    expect(merged).toHaveTextContent('2 times');
+    expect(merged).toHaveTextContent('Can review');
+    expect(merged).toHaveTextContent('Open shared forms');
+    await userEvent.click(merged);
+    expect(markReadMutate.mock.calls.map(([id]) => id)).toEqual(['a', 'b']);
+  });
+
+  it('has a tab for new responses', async () => {
+    render(<NotificationsView scope="personal" />);
+    await userEvent.click(screen.getByRole('tab', { name: 'New responses' }));
+    expect(replace).toHaveBeenCalledWith('/notifications?tab=responses');
+  });
+
   it('Load more appears only with another page and fetches it', async () => {
     withItems([note('a')], { hasNextPage: true });
     render(<NotificationsView scope="personal" />);
