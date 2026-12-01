@@ -1485,6 +1485,7 @@ body {
 
 /* ---- Skeleton ---------------------------------------------------------- */
 .bg-skeleton {
+  display: block; /* a <span>: left inline it takes no width or height and cannot be seen */
   border-radius: var(--bg-radius-sm);
   background: linear-gradient(90deg, var(--bg-sunken) 25%, var(--neutral-50) 37%, var(--bg-sunken) 63%);
   background-size: 400% 100%;

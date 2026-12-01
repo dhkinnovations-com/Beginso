@@ -15,6 +15,7 @@ import { workspacesService } from '@/services/workspaces';
 import { formKeys, formAccessKeys, formEventKeys, responseKeys, workspaceKeys, analyticsKeys, teamKeys } from '@/lib/queryKeys';
 import { teamService } from '@/services/team';
 import { RecentResponsesList } from '@/components/forms/RecentResponsesList';
+import { OverviewBodySkeleton } from '@/components/ui/PageSkeletons';
 import { hasCapability } from '@/lib/roles';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Button } from '@/components/ui/Button';
@@ -98,10 +99,7 @@ export default function FormOverviewPage() {
 
   if (overviewQuery.isLoading) {
     return (
-      <div className="flex flex-col gap-4" aria-label="Loading form overview">
-        <Skeleton variant="title" width="40%" />
-        <Skeleton variant="text" width="100%" height={96} />
-      </div>
+      <OverviewBodySkeleton />
     );
   }
 
