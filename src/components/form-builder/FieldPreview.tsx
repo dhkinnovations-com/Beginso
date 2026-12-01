@@ -1,8 +1,8 @@
 'use client';
 
-import { Calendar, CalendarClock, Clock, Image as ImageIcon, Link2, MapPin, PenLine, Star, Upload } from 'lucide-react';
+import { Calendar, CalendarClock, Clock, Image as ImageIcon, Link2, MapPin, PenLine, Plus, Star, Upload } from 'lucide-react';
 import type { FormField } from '@/types/form';
-import { currencyOf, currencySymbol, imageSettings, yesNoWords } from '@/lib/fieldDisplay';
+import { currencyOf, currencySymbol, imageSettings, maxLinksOf, yesNoWords } from '@/lib/fieldDisplay';
 
 // Live, non-interactive preview of a field's public-form appearance
 // Rendered inside FieldCard for every field, selected or not — shows what a
@@ -101,13 +101,27 @@ export function FieldPreview({ field }: { field: FormField }) {
       );
     }
 
-    case 'url':
-      return (
-        <div className={inputPreviewClass}>
+    case 'url': {
+      const max = maxLinksOf(field);
+      const box = (
+        <div className={`${inputPreviewClass} min-w-0 flex-1`}>
           <Link2 size={14} className="text-(--text-disabled) shrink-0" />
           {field.placeholder || 'https://example.com'}
         </div>
       );
+      if (max === 1) return box;
+      return (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            {box}
+            <span className="flex size-8.5 shrink-0 items-center justify-center rounded-md border border-(--border-default) text-(--text-muted)" aria-hidden="true">
+              <Plus size={16} />
+            </span>
+          </div>
+          <p className="m-0 bg-caption text-(--text-muted)">Up to {max} links</p>
+        </div>
+      );
+    }
 
     case 'rating':
       return (

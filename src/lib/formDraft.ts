@@ -1,5 +1,6 @@
 import type { FormField } from '@/types/form';
 import type { FieldValue } from '@/types/publicForm';
+import { maxLinksOf } from '@/lib/fieldDisplay';
 
 /**
  * Persists in-progress public-form answers to localStorage, keyed by slug, so a
@@ -16,12 +17,13 @@ export interface FormDraft {
 
 /** The saved answers the form can still take: a question may have changed type since they were typed. */
 export function usableDraftValues(values: FormDraft['values'], fields: readonly FormField[]): FormDraft['values'] {
-  const types = new Map(fields.map((f) => [f.fieldId, f.type]));
+  const byId = new Map(fields.map((f) => [f.fieldId, f]));
   return Object.fromEntries(
     Object.entries(values).filter(([id, value]) => {
-      const type = types.get(id);
+      const type = byId.get(id)?.type;
       if (type === 'file_upload' || type === 'image_upload' || type === 'signature') return false;
-      return !Array.isArray(value) || type === 'checkbox';
+      // a list is an answer only to a checkbox question, or to a link question that takes several
+      return !Array.isArray(value) || type === 'checkbox' || maxLinksOf(byId.get(id)) > 1;
     })
   );
 }

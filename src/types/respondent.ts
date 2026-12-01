@@ -14,6 +14,8 @@ export interface RespondLinkField {
   value: unknown;
   required?: boolean;
   options?: string[];
+  /** A link question that takes several links. */
+  maxLinks?: number;
 }
 
 export interface RespondLinkView {

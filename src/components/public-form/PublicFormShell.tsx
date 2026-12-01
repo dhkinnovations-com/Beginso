@@ -18,6 +18,7 @@ import { brandButtonStyle, brandLabels, brandProgressStyle, brandShowsProgress, 
 import { LAYOUT_COMPONENTS, fieldsClassFor, isGrouped, isOneAtATime } from './layouts';
 import { parseEmbedOptions, carryEmbedSearch } from '@/lib/embed/embedParams';
 import { resolvePrefill } from '@/lib/embed/prefill';
+import { maxLinksOf } from '@/lib/fieldDisplay';
 import { FormProgress } from './FormProgress';
 import { ReviewStep } from './ReviewStep';
 import { EmailGate, type VerifiedIdentity } from './EmailGate';
@@ -484,7 +485,7 @@ export function PublicFormShell({ schema, slug, previewMode: previewProp, onTest
   // review screen's inline editor, so there is one renderer and one validation path.
   function renderField(field: FormField) {
       const fieldError = methods.formState.errors[field.fieldId] as FieldError | undefined;
-      const spanClass = isGrouped(layout, schema.branding.fieldGrouping) && FULL_WIDTH_TYPES.has(field.type) ? 'md:col-span-2' : '';
+      const spanClass = isGrouped(layout, schema.branding.fieldGrouping) && (FULL_WIDTH_TYPES.has(field.type) || maxLinksOf(field) > 1) ? 'md:col-span-2' : '';
 
       if (field.uploadsDisabled) {
         return (

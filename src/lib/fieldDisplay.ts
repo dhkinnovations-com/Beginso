@@ -59,6 +59,18 @@ export function yesNoWords(field?: { type?: string; yesLabel?: string; noLabel?:
   return { yes: f?.yesLabel?.trim() || 'Yes', no: f?.noLabel?.trim() || 'No' };
 }
 
+export const MAX_LINKS_PER_FIELD = 10;
+
+/** How many links a question takes: one, unless the owner raised a link question's maximum. */
+export function maxLinksOf(field?: { type?: string; maxLinks?: number }): number {
+  return field?.type === 'url' ? Math.min(MAX_LINKS_PER_FIELD, Math.max(1, field.maxLinks ?? 1)) : 1;
+}
+
+/** The links in an answer, whether it was saved as one text or as a list. Blank boxes are left out. */
+export function linkList(value: unknown): string[] {
+  return (Array.isArray(value) ? value : [value]).map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
+}
+
 export interface UrlSettings {
   style: UrlPreviewStyle;
   display: UrlDisplay;

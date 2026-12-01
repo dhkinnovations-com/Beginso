@@ -11,7 +11,7 @@ const OWN_KEYS: Record<FieldType, string[]> = {
   number: ['placeholder', 'min', 'max'],
   currency: ['placeholder', 'min', 'max', 'currency'],
   date: ['placeholder', 'minDate', 'maxDate'],
-  url: ['placeholder', 'urlPreviewStyle', 'urlDisplay', 'urlPreviewPosition', 'urlAspectRatio', 'urlPreviewSize'],
+  url: ['placeholder', 'maxLinks', 'urlPreviewStyle', 'urlDisplay', 'urlPreviewPosition', 'urlAspectRatio', 'urlPreviewSize'],
   dropdown: ['options'],
   multiple_choice: ['options'],
   checkbox: ['options'],

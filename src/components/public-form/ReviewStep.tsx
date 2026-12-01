@@ -53,7 +53,7 @@ function displayValue(field: FormField, value: FieldValue, fileName?: string): s
   if (field.type === 'datetime' && typeof value === 'string' && value) return formatDateTime(value);
   if (field.type === 'currency' && value !== undefined && value !== '') return formatCurrency(Number(value), currencyOf(field));
   if (field.type === 'address' && typeof value === 'string') return addressLines(value).join(', ') || '—';
-  if (Array.isArray(value)) return value.length ? value.join(', ') : '—';
+  if (Array.isArray(value)) return value.filter(Boolean).join(', ') || '—'; // an empty link box is not an answer
   if (value === undefined || value === null || value === '') return '—';
   return String(value);
 }
