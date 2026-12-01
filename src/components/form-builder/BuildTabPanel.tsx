@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { GripVertical } from 'lucide-react';
 import { useBuilderStore } from '@/store/builderStore';
+import { useOptionalToast } from '@/components/ui/Toast';
+import { askedBeforeTheirAnswer } from '@/lib/logicGraph';
 import { Canvas } from './Canvas';
 import { PageSwitcher } from './PagesPanel';
 import { Toolbox } from './Toolbox';
@@ -39,6 +41,18 @@ export function BuildTabPanel({
   const updateLogicRule = useBuilderStore((state) => state.updateLogicRule);
   const deleteLogicRule = useBuilderStore((state) => state.deleteLogicRule);
 
+  const reorderPages = useBuilderStore((state) => state.reorderPages);
+  const toast = useOptionalToast();
+  const movePage = (activeId: string, overId: string) => {
+    const before = askedBeforeTheirAnswer(fields, pages);
+    reorderPages(activeId, overId);
+    const now = useBuilderStore.getState();
+    const broken = askedBeforeTheirAnswer(now.fields, now.pages).filter((label) => !before.includes(label));
+    if (broken.length === 0) return;
+    const more = broken.length > 1 ? ` and ${broken.length - 1} more` : '';
+    toast?.toast(`“${broken[0]}”${more} now comes before the answer its condition needs. Use Undo, or change the condition.`, 'warning', 8000);
+  };
+
   const { activeDragConfig, activeDragField, activeDragFieldConfig } = dnd;
 
   // Non-deleted field count per page, for the page buttons
@@ -73,6 +87,7 @@ export function BuildTabPanel({
         onSelectPage={setActivePageId}
         onAddPage={addPage}
         onDeletePage={deletePage}
+        onMovePage={movePage}
       />
       <Canvas
         fields={fields}

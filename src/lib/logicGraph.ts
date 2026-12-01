@@ -24,6 +24,24 @@ export function dependentsOf(fields: FormField[], fieldId: string): Set<string> 
 }
 
 /**
+ * The labels of questions whose condition reads an answer from a later page: the person filling the form has not given it when they get to
+ * the question. Moving pages around can cause this, so the builder says so.
+ */
+export function askedBeforeTheirAnswer(fields: FormField[], pages: { id: string }[]): string[] {
+  const place = new Map(pages.map((p, i) => [p.id, i]));
+  const live = new Map(fields.filter((f) => !f.deleted).map((f) => [f.fieldId, f]));
+  const early = new Set<string>();
+  for (const holder of live.values()) {
+    for (const rule of holder.logicRules ?? []) {
+      const source = live.get(rule.condition.fieldId);
+      const target = live.get(rule.targetFieldId);
+      if (source && target && (place.get(source.pageId) ?? 0) > (place.get(target.pageId) ?? 0)) early.add(target.label);
+    }
+  }
+  return [...early];
+}
+
+/**
  * Would a rule "answer to `sourceId` decides `targetId`" close a loop? It would when `targetId` already decides
  * `sourceId` (directly or through other rules): neither could ever be shown to a respondent.
  */
