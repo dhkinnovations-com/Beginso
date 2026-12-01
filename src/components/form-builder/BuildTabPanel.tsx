@@ -108,6 +108,7 @@ export function BuildTabPanel({
         onAddLogicRule={addLogicRule}
         onUpdateLogicRule={updateLogicRule}
         onDeleteLogicRule={deleteLogicRule}
+        onAddShortText={() => addField('short_text')}
         dragOverFieldId={dnd.dragOverInfo?.fieldId ?? null}
         dragOverPosition={dnd.dragOverInfo?.position ?? null}
         isToolboxOver={dnd.isToolboxOver}
