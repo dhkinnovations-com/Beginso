@@ -195,7 +195,7 @@ describe('NotificationsView', () => {
     expect(mockToast).toHaveBeenCalledWith('Could not mark notifications as read. Please try again.', 'error');
   });
 
-  it('a new response says who sent it, its number, a preview and the form', () => {
+  it('a new response shows who sent it, the form, one answer and its number', () => {
     withItems([
       note('a', {
         formId: 'f1',
@@ -205,8 +205,8 @@ describe('NotificationsView', () => {
       }),
     ]);
     render(<NotificationsView scope="acme" />);
-    const row = screen.getByRole('button', { name: /New response from Asha Verma/ });
-    for (const text of ['DHKAUD0007 · asha@example.com', 'Project:', 'Beginso', 'Audit of Applications', 'View response']) expect(row).toHaveTextContent(text);
+    const row = screen.getByRole('button', { name: /Asha Verma/ });
+    for (const text of ['Audit of Applications · Project: Beginso', 'DHKAUD0007']) expect(row).toHaveTextContent(text);
     expect(row).not.toHaveTextContent('Message a');
   });
 
@@ -221,7 +221,6 @@ describe('NotificationsView', () => {
     const merged = screen.getByRole('button', { name: /Title a/ });
     expect(merged).toHaveTextContent('2 times');
     expect(merged).toHaveTextContent('Can review');
-    expect(merged).toHaveTextContent('Open shared forms');
     await userEvent.click(merged);
     expect(markReadMutate.mock.calls.map(([id]) => id)).toEqual(['a', 'b']);
   });

@@ -6,26 +6,31 @@ const note = (over: Partial<AppNotification>): AppNotification => ({ id: 'n', ty
 
 describe('describeNotification', () => {
   it('keeps the notification’s own words when the server adds nothing', () => {
-    expect(describeNotification(note({}))).toMatchObject({ headline: 'New Response Received', lines: ['New response submitted for form "Audit"'], preview: [], action: 'View response' });
+    expect(describeNotification(note({}))).toEqual({ headline: 'New Response Received', text: 'New response submitted for form "Audit"', reference: undefined });
+  });
+
+  it('names who answered, with the form, one answer and the number', () => {
+    const preview = [{ question: 'Project', answer: 'Beginso' }, { question: 'Team', answer: 'Web' }];
+    expect(describeNotification(note({ form: { title: 'Audit' }, response: { reference: 'A1', name: 'Asha', email: 'a@x.com', preview } }))).toEqual({
+      headline: 'Asha', sender: 'Asha', text: 'Audit', answer: preview[0], reference: 'A1',
+    });
   });
 
   it('falls back to the email, then the number, when there is no name', () => {
-    expect(describeNotification(note({ form: { title: 'Audit' }, response: { reference: 'A1', email: 'a@x.com' } }))).toMatchObject({ headline: 'New response from a@x.com', lines: ['A1'] });
-    expect(describeNotification(note({ form: { title: 'Audit' }, response: { reference: 'A1' } }))).toMatchObject({ headline: 'New response A1', lines: ['A1'] });
+    expect(describeNotification(note({ form: { title: 'Audit' }, response: { reference: 'A1', email: 'a@x.com' } }))).toMatchObject({ headline: 'a@x.com', sender: 'a@x.com', reference: 'A1' });
+    const nameless = describeNotification(note({ form: { title: 'Audit' }, response: { reference: 'A1' } }));
+    expect(nameless.headline).toBe('Response A1');
+    expect(nameless.sender).toBeUndefined();
+    expect(nameless.reference).toBeUndefined(); // already in the headline
   });
 
-  it('keeps the message of a mention and adds which response it is about', () => {
+  it('keeps the message of a mention and adds who it is about', () => {
     const content = describeNotification(note({ type: 'mention', title: 'You were mentioned in a note', message: 'Hari mentioned you in a note', response: { reference: 'A1', name: 'Asha' } }));
-    expect(content.lines).toEqual(['Hari mentioned you in a note', 'A1 · Asha']);
+    expect(content).toEqual({ headline: 'You were mentioned in a note', text: 'Hari mentioned you in a note · Asha', reference: 'A1' });
   });
 
-  it('says a response was deleted', () => {
-    const content = describeNotification(note({ form: { title: 'Audit' }, responseGone: true }));
-    expect(content.lines).toContain('This response has since been deleted.');
-    expect(content.action).toBe('Open responses');
-  });
-
-  it('offers nothing to open where there is nowhere to go', () => {
-    expect(describeNotification(note({ type: 'password_reset', formId: undefined, responseId: undefined })).action).toBeNull();
+  it('says a response was deleted, and what a share allows', () => {
+    expect(describeNotification(note({ form: { title: 'Audit' }, responseGone: true })).text).toContain('This response has since been deleted.');
+    expect(describeNotification(note({ type: 'form_shared', message: 'Hari shared it', role: 'viewer' })).text).toBe('Hari shared it · Can review');
   });
 });
