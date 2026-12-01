@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { FormField } from '@/types/form';
-import { addressParts, safeHttpUrl } from '@/lib/fieldDisplay';
+import { safeHttpUrl } from '@/lib/fieldDisplay';
+
+import { addressParts } from '@/lib/fieldDisplay';
 
 /**
  * Builds a Zod schema for a subset of fields (visible fields on the current page,
