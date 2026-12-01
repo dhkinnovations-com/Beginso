@@ -23,6 +23,9 @@ const MIN_RADIUS_KM = 20;
 const MAX_ZOOM = 11;
 const radiusKm = (p: LocationMetric['points'][number]) => Math.max(p.accuracyKm ?? 0, MIN_RADIUS_KM);
 
+// The location database's licence (MaxMind GeoLite) asks to be named where its results are shown: in the map's own credit corner.
+const PLACES_CREDIT = 'Places: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer">GeoLite by MaxMind</a>';
+
 type MapMode = 'pins' | 'heat';
 
 const placeName = (p: LocationMetric['points'][number]) => [p.city, p.region, p.country].filter(Boolean).join(', ') || p.country;
@@ -48,6 +51,7 @@ function LeafletCanvas({ metric, height, fitKey, mode }: { metric: LocationMetri
       // Dark theme: the street tiles are inverted by CSS (see .map-dark in globals.css) rather than fetched from a second tile set.
       if (document.documentElement.getAttribute('data-theme') === 'dark') el.current.classList.add('map-dark');
       L.tileLayer(TILE_URL, { attribution: ATTRIBUTION, maxZoom: 18 }).addTo(m);
+      m.attributionControl.addAttribution(PLACES_CREDIT);
 
       const max = Math.max(...metric.points.map((p) => p.count), 1);
 
@@ -65,7 +69,7 @@ function LeafletCanvas({ metric, height, fitKey, mode }: { metric: LocationMetri
       } else {
         const color = getComputedStyle(el.current).getPropertyValue('--action-primary').trim() || '#1D4ED8';
         // The areas go first, under every pin.
-        const areas = metric.points.map((p) => L.circle([p.lat, p.lng], { radius: radiusKm(p) * 1000, color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: 0.1, interactive: false }).addTo(m));
+        metric.points.forEach((p) => L.circle([p.lat, p.lng], { radius: radiusKm(p) * 1000, color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: 0.1, interactive: false }).addTo(m));
         const markers = metric.points.map((p) => {
           const intensity = Math.sqrt(p.count / max);
           // Area-proportional bubbles: the busiest place is 20px across, a single response 8px.
@@ -74,8 +78,13 @@ function LeafletCanvas({ metric, height, fitKey, mode }: { metric: LocationMetri
           marker.bindTooltip(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}<br/>Approximate: within about ${radiusKm(p)} km`, { direction: 'top', offset: [0, -radius] });
           return marker;
         });
-        if (markers.length > 0) m.fitBounds(L.featureGroup([...areas, ...markers]).getBounds().pad(0.3), { maxZoom: 6 });
-        else m.setView([20, 0], 2);
+        if (markers.length > 0) {
+          // Measured from the points: a circle only knows its own size once the map has a view, and asking it before then throws
+          // (which left the whole map blank).
+          const reach = L.latLngBounds([]);
+          for (const p of metric.points) reach.extend(L.latLng(p.lat, p.lng).toBounds(radiusKm(p) * 2000));
+          m.fitBounds(reach.pad(0.3), { maxZoom: 9 });
+        } else m.setView([20, 0], 2);
       }
 
       // Zoom with the wheel only while the pointer is on the map and Ctrl/Cmd is held, so scrolling the dashboard past it never gets stuck.
@@ -262,11 +271,9 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
 
   const note = (
     <p className="bg-caption text-(--text-muted)">
-      Places are approximate: they come from each person&apos;s internet connection, not their address. Location data: GeoLite by{' '}
-      <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-        MaxMind
-      </a>
-      .
+      Places are approximate: they come from each person&apos;s internet connection.
+      {/* Google's map has no place of ours for the credit, so it is written here. */}
+      {GOOGLE_KEY && ' Location data: GeoLite by MaxMind.'}
     </p>
   );
 
