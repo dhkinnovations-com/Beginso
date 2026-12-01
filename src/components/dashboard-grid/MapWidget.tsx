@@ -17,6 +17,12 @@ import type { LocationMetric } from './types';
 const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
+// A place comes from an internet address, which says roughly where someone is and never their street: it is drawn as an area, at
+// least this wide (the database's own estimate is often smaller than its real error), and the map does not zoom in to streets.
+const MIN_RADIUS_KM = 20;
+const MAX_ZOOM = 11;
+const radiusKm = (p: LocationMetric['points'][number]) => Math.max(p.accuracyKm ?? 0, MIN_RADIUS_KM);
+
 type MapMode = 'pins' | 'heat';
 
 const placeName = (p: LocationMetric['points'][number]) => [p.city, p.region, p.country].filter(Boolean).join(', ') || p.country;
@@ -37,7 +43,7 @@ function LeafletCanvas({ metric, height, fitKey, mode }: { metric: LocationMetri
     (async () => {
       const [L, { HeatLayer }] = await Promise.all([import('leaflet').then((m) => m.default), import('leaflet.heat')]);
       if (cancelled || !el.current) return;
-      const m = L.map(el.current, { zoomControl: true, scrollWheelZoom: false, worldCopyJump: true, minZoom: 2 });
+      const m = L.map(el.current, { zoomControl: true, scrollWheelZoom: false, worldCopyJump: true, minZoom: 2, maxZoom: MAX_ZOOM });
       map.current = m;
       // Dark theme: the street tiles are inverted by CSS (see .map-dark in globals.css) rather than fetched from a second tile set.
       if (document.documentElement.getAttribute('data-theme') === 'dark') el.current.classList.add('map-dark');
@@ -58,15 +64,17 @@ function LeafletCanvas({ metric, height, fitKey, mode }: { metric: LocationMetri
         else m.setView([20, 0], 2);
       } else {
         const color = getComputedStyle(el.current).getPropertyValue('--action-primary').trim() || '#1D4ED8';
+        // The areas go first, under every pin.
+        const areas = metric.points.map((p) => L.circle([p.lat, p.lng], { radius: radiusKm(p) * 1000, color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: 0.1, interactive: false }).addTo(m));
         const markers = metric.points.map((p) => {
           const intensity = Math.sqrt(p.count / max);
           // Area-proportional bubbles: the busiest place is 20px across, a single response 8px.
           const radius = 4 + 6 * intensity;
           const marker = L.circleMarker([p.lat, p.lng], { radius, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.78 }).addTo(m);
-          marker.bindTooltip(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}`, { direction: 'top', offset: [0, -radius] });
+          marker.bindTooltip(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}<br/>Approximate: within about ${radiusKm(p)} km`, { direction: 'top', offset: [0, -radius] });
           return marker;
         });
-        if (markers.length > 0) m.fitBounds(L.featureGroup(markers).getBounds().pad(0.3), { maxZoom: 6 });
+        if (markers.length > 0) m.fitBounds(L.featureGroup([...areas, ...markers]).getBounds().pad(0.3), { maxZoom: 6 });
         else m.setView([20, 0], 2);
       }
 
@@ -131,6 +139,7 @@ function GoogleCanvas({ metric, height, onFail, mode }: { metric: LocationMetric
           center: { lat: 20, lng: 0 },
           zoom: 2,
           minZoom: 2,
+          maxZoom: MAX_ZOOM,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,
@@ -147,7 +156,8 @@ function GoogleCanvas({ metric, height, onFail, mode }: { metric: LocationMetric
           const icon = mode === 'heat'
             ? { path: g.SymbolPath.CIRCLE, scale, fillColor: heatColor(intensity), fillOpacity: 0.32, strokeWeight: 0 }
             : { path: g.SymbolPath.CIRCLE, scale, fillColor: color, fillOpacity: 0.78, strokeColor: '#fff', strokeWeight: 2 };
-          const marker = new g.Marker({ map, position: { lat: p.lat, lng: p.lng }, icon, title: `${placeName(p)}: ${p.count}` });
+          if (mode === 'pins') new g.Circle({ map, center: { lat: p.lat, lng: p.lng }, radius: radiusKm(p) * 1000, strokeColor: color, strokeWeight: 1, fillColor: color, fillOpacity: 0.1, clickable: false });
+          const marker = new g.Marker({ map, position: { lat: p.lat, lng: p.lng }, icon, title: `${placeName(p)}: ${p.count} (approximate)` });
           marker.addListener('mouseover', () => {
             info.setContent(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}`);
             info.open({ map, anchor: marker });
@@ -250,6 +260,16 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
     </div>
   );
 
+  const note = (
+    <p className="bg-caption text-(--text-muted)">
+      Places are approximate: they come from each person&apos;s internet connection, not their address. Location data: GeoLite by{' '}
+      <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+        MaxMind
+      </a>
+      .
+    </p>
+  );
+
   if (empty) {
     return (
       <Card className="flex h-full flex-col gap-3">
@@ -271,6 +291,7 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
         {/* In the card the map is only mounted while the full-screen copy is closed, so there is never a second live map. */}
         <div className="min-h-64 flex-1">{!full && <MapCanvas metric={metric} height="100%" fitKey="card" mode={mode} />}</div>
         {unlocated > 0 && <p className="bg-caption text-(--text-muted)">{unlocated.toLocaleString()} response{unlocated === 1 ? '' : 's'} had no location and are not shown.</p>}
+        {note}
       </Card>
 
       {full && createPortal(
@@ -278,7 +299,7 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
           <div className="flex items-center justify-between gap-3 border-b border-(--border-default) px-5 py-3">
             <div className="min-w-0">
               <h2 className="bg-h5 font-bold text-(--text-primary)">{label}</h2>
-              <p className="bg-body-sm text-(--text-muted)">{metric.located.toLocaleString()} response{metric.located === 1 ? '' : 's'} · {metric.points.length} place{metric.points.length === 1 ? '' : 's'} · hold Ctrl and scroll to zoom</p>
+              <p className="bg-body-sm text-(--text-muted)">{metric.located.toLocaleString()} response{metric.located === 1 ? '' : 's'} · {metric.points.length} approximate place{metric.points.length === 1 ? '' : 's'} · hold Ctrl and scroll to zoom</p>
             </div>
             <button type="button" onClick={() => setFull(false)} aria-label="Close full screen map" className="flex size-10 items-center justify-center rounded-lg border border-(--border-default) hover:bg-(--surface-hover)">
               <X size={18} />
@@ -286,6 +307,7 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
           </div>
           <div className="relative min-h-0 flex-1">
             <MapCanvas metric={metric} height="100%" fitKey="full" mode={mode} />
+            <div className="absolute bottom-6 left-4 z-1000 max-w-[min(32rem,calc(100%-2rem))] rounded-lg border border-(--border-default) bg-(--surface-card) px-3 py-2 shadow-(--shadow-sm)">{note}</div>
             <aside className="absolute right-4 top-4 z-1000 hidden max-h-[calc(100%-2rem)] w-64 flex-col gap-2 overflow-auto rounded-xl border border-(--border-default) bg-(--surface-card) p-4 shadow-(--shadow-md) md:flex">
               <h3 className="bg-overline text-(--text-muted)">Top places</h3>
               <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
