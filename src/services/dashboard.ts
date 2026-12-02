@@ -1,6 +1,6 @@
 import axiosInstance from '@/lib/axios';
 import { workspaceHeaders } from '@/lib/workspaceHeaders';
-import type { DashboardActivity, DashboardAnalytics, ResponseLocation } from '@/types/dashboard';
+import type { DashboardActivity, DashboardAnalytics, ResponseLocation, WorkspaceRow, WorkspaceTotals } from '@/types/dashboard';
 
 interface DashboardAnalyticsEnvelope {
   success?: boolean;
@@ -36,6 +36,20 @@ function isLocation(value: unknown): value is ResponseLocation {
   );
 }
 
+function isWorkspaceRow(value: unknown): value is WorkspaceRow {
+  if (!value || typeof value !== 'object') return false;
+  const w = value as Partial<WorkspaceRow>;
+  return typeof w.id === 'string' && typeof w.slug === 'string' && typeof w.name === 'string' && isCount(w.forms) && isCount(w.responses) && isCount(w.responsesThisMonth);
+}
+
+/** Optional: a missing or malformed block just means no workspace cards, never a broken dashboard. */
+function parseWorkspaces(value: unknown): WorkspaceTotals | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const w = value as Partial<WorkspaceTotals>;
+  if (!isCount(w.total) || !isCount(w.owned) || !isCount(w.forms) || !isCount(w.responses) || !isCount(w.responsesThisMonth) || !Array.isArray(w.items)) return undefined;
+  return { total: w.total, owned: w.owned, forms: w.forms, responses: w.responses, responsesThisMonth: w.responsesThisMonth, items: w.items.filter(isWorkspaceRow) };
+}
+
 function parseAnalytics(value: unknown): DashboardAnalytics {
   if (!value || typeof value !== 'object') {
     throw new Error('Invalid dashboard analytics response');
@@ -61,6 +75,7 @@ function parseAnalytics(value: unknown): DashboardAnalytics {
     recentActivity: analytics.recentActivity.slice(0, 5),
     // Optional and filtered: a missing or malformed list just means no map data, never a broken dashboard.
     locations: Array.isArray(analytics.locations) ? analytics.locations.filter(isLocation) : undefined,
+    workspaces: parseWorkspaces(analytics.workspaces),
   };
 }
 

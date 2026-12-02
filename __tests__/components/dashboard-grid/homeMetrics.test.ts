@@ -175,3 +175,41 @@ describe('metric type guards', () => {
     expect(isKpi(undefined)).toBe(false);
   });
 });
+
+describe('workspace cards on the personal Home', () => {
+  const ws = {
+    total: 3, owned: 1, forms: 7, responses: 40, responsesThisMonth: 10,
+    items: ['A', 'B', 'C', 'D', 'E', 'F'].map((n, i) => ({ id: n, slug: n.toLowerCase(), name: n, forms: 1, responses: 10 - i * 2 + (i === 5 ? 0 : 0), responsesThisMonth: 1 })),
+  };
+
+  it('offers nothing to someone in no workspace', () => {
+    const m = personalMetrics(counts, undefined, rows, undefined, { total: 0, owned: 0, forms: 0, responses: 0, responsesThisMonth: 0, items: [] });
+    expect(m.totalWorkspaces).toBeUndefined();
+    expect(m.responsesByWorkspace).toBeUndefined();
+    expect(personalMetrics(counts, undefined, rows).totalWorkspaces).toBeUndefined();
+  });
+
+  it('adds the four cards and a chart of the top five workspaces with the rest as Others', () => {
+    const m = personalMetrics(counts, undefined, rows, undefined, ws);
+    expect(m.totalWorkspaces).toMatchObject({ value: 3, sub: '1 owned by you' });
+    expect(m.workspaceForms).toMatchObject({ value: 7 });
+    expect(m.workspaceResponses).toMatchObject({ value: 40, sub: '10 this month' });
+    expect(m.workspaceResponsesThisMonth).toMatchObject({ value: 10, percent: 25 });
+    const chart = m.responsesByWorkspace as { segments: { label: string; value: number }[] };
+    expect(isSegments(chart)).toBe(true);
+    expect(chart.segments.map((s) => s.label)).toEqual(['A', 'B', 'C', 'D', 'E', 'Others']);
+    expect(chart.segments.reduce((n, s) => n + s.value, 0)).toBe(40);
+  });
+
+  it('puts the workspace widgets in the default layout', () => {
+    const ids = personalDefaults(personalMetrics(counts, undefined, rows, undefined, ws)).map((w) => w.id);
+    expect(ids).toEqual(expect.arrayContaining(['d-ws-count', 'd-ws-forms', 'd-ws-responses', 'd-ws-month', 'd-ws-chart']));
+  });
+
+  it('shows only the workspace cards to someone with workspaces and no form of their own', () => {
+    const none = { totalForms: 0, publishedForms: 0, totalResponses: 0, responsesThisMonth: 0 };
+    const ids = personalDefaults(personalMetrics(none, undefined, [], undefined, ws)).map((w) => w.id);
+    expect(ids.every((id) => id.startsWith('d-ws-'))).toBe(true);
+    expect(ids).toContain('d-ws-count');
+  });
+});
