@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Check, Hash, MapPin, PieChart, Plus, TrendingUp, type LucideIcon } from 'lucide-react';
+import { Hash, MapPin, PieChart, Plus, TrendingUp, type LucideIcon } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { KpiCard, type KpiData, type KpiTone, type KpiVariant } from '@/components/ui/KpiCard';
 import { bx } from '@/lib/utils';
@@ -40,13 +40,13 @@ function supports(v: KpiVariant, d: KpiData): boolean {
 const NOT_OFFERED: KpiVariant[] = [5, 6, 7, 11, 12, 13, 15, 16];
 const ALL = Array.from({ length: 20 }, (_, i) => (i + 1) as KpiVariant).filter((v) => !NOT_OFFERED.includes(v));
 
-// The data options are grouped by what they draw, so the list reads as "a number", "a trend", "a comparison" or "a map" instead of one long row of chips.
-const GROUPS: { title: string; hint: string; Icon: LucideIcon; test: (m: unknown) => boolean }[] = [
-  { title: 'Numbers', hint: 'one figure, shown as a card', Icon: Hash, test: isKpi },
-  { title: 'Over time', hint: 'a chart of days or weeks', Icon: TrendingUp, test: isSeries },
-  { title: 'Breakdowns', hint: 'how a total splits up', Icon: PieChart, test: isSegments },
-  { title: 'Map', hint: 'where responses come from', Icon: MapPin, test: isLocations },
+// The data options are grouped by topic (what a person is asking about); the icon in front of each shows what it draws. A key not listed lands in "Other".
+const TOPICS: { title: string; keys: string[] }[] = [
+  { title: 'Forms', keys: ['totalForms', 'publishedForms', 'avgPerForm', 'formsByStatus'] },
+  { title: 'Responses', keys: ['totalResponses', 'responsesThisMonth', 'responseTrend', 'responsesByForm', 'responseMap'] },
+  { title: 'Workspaces', keys: ['totalWorkspaces', 'workspaceForms', 'workspaceResponses', 'workspaceResponsesThisMonth', 'responsesByWorkspace'] },
 ];
+const shapeIcon = (m: unknown): LucideIcon => (isSeries(m) ? TrendingUp : isSegments(m) ? PieChart : isLocations(m) ? MapPin : Hash);
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -113,19 +113,16 @@ export function AddWidgetDrawer({ isOpen, onClose, metrics, onAdd }: Props) {
       <div className="flex flex-col gap-6">
         <Step n={1} title="What do you want to show?">
           <div role="radiogroup" aria-label="Data" className="flex flex-col gap-4">
-            {GROUPS.map((g) => {
-              const ks = keys.filter((k) => g.test(metrics[k]));
+            {[...TOPICS, { title: 'Other', keys: keys.filter((k) => !TOPICS.some((t) => t.keys.includes(k))) }].map((t) => {
+              const ks = t.keys.filter((k) => keys.includes(k));
               if (!ks.length) return null;
               return (
-                <div key={g.title} className="flex flex-col gap-2">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-(--text-muted)">
-                    <g.Icon className="size-3.5" aria-hidden />
-                    {g.title}
-                    <span className="font-normal normal-case tracking-normal">· {g.hint}</span>
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div key={t.title} className="flex flex-col gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-(--text-muted)">{t.title}</p>
+                  <div className="flex flex-wrap gap-2">
                     {ks.map((k) => {
                       const mk = metrics[k];
+                      const Icon = shapeIcon(mk);
                       const on = k === metric;
                       return (
                         <button
@@ -136,13 +133,12 @@ export function AddWidgetDrawer({ isOpen, onClose, metrics, onAdd }: Props) {
                           aria-label={nameOf(k)}
                           onClick={() => setMetric(k)}
                           className={bx(
-                            'flex min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-(--action-primary)',
-                            on ? 'border-(--action-primary) bg-(--action-primary)/10' : 'border-(--border-default) hover:bg-(--surface-hover)',
+                            'flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-(--action-primary)',
+                            on ? 'border-(--action-primary) bg-(--action-primary) text-white' : 'border-(--border-default) text-(--text-secondary) hover:bg-(--surface-hover)',
                           )}
                         >
-                          <span className="truncate bg-body-sm font-medium text-(--text-primary)">{nameOf(k)}</span>
-                          {mk && isKpi(mk) && <span className="flex-none bg-body-sm font-semibold text-(--text-secondary)">{mk.value}</span>}
-                          {on && <Check className="size-4 flex-none text-(--action-primary)" aria-hidden />}
+                          <Icon className="size-3.5 flex-none" aria-hidden />
+                          {nameOf(k)}
                         </button>
                       );
                     })}
