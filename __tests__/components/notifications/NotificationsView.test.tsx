@@ -33,12 +33,16 @@ interface ListState {
 let list: ListState;
 let unread = 0;
 const useNotificationsSpy = vi.fn();
+const optionsSpy = vi.fn();
 vi.mock('@/hooks/useNotifications', () => ({
-  useNotifications: (scope: string, filter: NotificationFilter) => {
+  useNotifications: (scope: string, filter: NotificationFilter, options?: { workspace?: string }) => {
     useNotificationsSpy(scope, filter);
+    optionsSpy(options);
     return list;
   },
 }));
+let workspaceList: { slug: string; name: string }[] = [];
+vi.mock('@/hooks/useWorkspaceDestinations', () => ({ useWorkspaceList: () => ({ data: workspaceList }) }));
 vi.mock('@/hooks/useUnreadCount', () => ({ useUnreadCount: () => ({ data: unread }) }));
 
 const markAllMutate = vi.fn();
@@ -69,7 +73,8 @@ beforeEach(() => {
   search = '';
   unread = 0;
   markAllPending = false;
-  [replace, push, mockToast, markAllMutate, markReadMutate, useNotificationsSpy].forEach((m) => m.mockReset());
+  [replace, push, mockToast, markAllMutate, markReadMutate, useNotificationsSpy, optionsSpy].forEach((m) => m.mockReset());
+  workspaceList = [];
   list = { isLoading: false, isError: false, data: { pages: [{ items: [] }] }, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn(), fetchNextPage: vi.fn() };
 });
 
@@ -266,5 +271,47 @@ describe('NotificationsView', () => {
     render(<NotificationsView scope="personal" />);
     expect(screen.getByText('Title a')).toBeInTheDocument();
     expect(screen.getByText('Title b')).toBeInTheDocument();
+  });
+});
+
+describe('the workspace filter on the personal page', () => {
+  beforeEach(() => {
+    list = { isLoading: false, isError: false, data: { pages: [{ items: [note('1')] }] }, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn(), fetchNextPage: vi.fn() };
+    workspaceList = [{ slug: 'acme', name: 'Acme' }, { slug: 'globex', name: 'Globex' }];
+  });
+
+  it('offers every workspace, plus Personal, and starts on all of them', () => {
+    search = '';
+    render(<NotificationsView scope="personal" />);
+    const select = screen.getByRole('combobox', { name: 'Workspace' });
+    expect(Array.from((select as HTMLSelectElement).options).map((o) => o.text)).toEqual(['All workspaces', 'Personal', 'Acme', 'Globex']);
+    expect(optionsSpy).toHaveBeenLastCalledWith({ workspace: undefined });
+  });
+
+  it('puts the choice in the address, keeping the tab', async () => {
+    search = 'tab=unread';
+    render(<NotificationsView scope="personal" />);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Workspace' }), 'acme');
+    expect(replace).toHaveBeenCalledWith('/notifications?tab=unread&workspace=acme');
+  });
+
+  it('asks the list for the workspace named in the address, and ignores one the person is not in', () => {
+    search = 'workspace=globex';
+    const { unmount } = render(<NotificationsView scope="personal" />);
+    expect(optionsSpy).toHaveBeenLastCalledWith({ workspace: 'globex' });
+    unmount();
+    search = 'workspace=nowhere';
+    render(<NotificationsView scope="personal" />);
+    expect(optionsSpy).toHaveBeenLastCalledWith({ workspace: undefined });
+  });
+
+  it('is not shown inside a workspace, or to someone with no workspace', () => {
+    search = '';
+    const { unmount } = render(<NotificationsView scope="acme" />);
+    expect(screen.queryByRole('combobox', { name: 'Workspace' })).toBeNull();
+    unmount();
+    workspaceList = [];
+    render(<NotificationsView scope="personal" />);
+    expect(screen.queryByRole('combobox', { name: 'Workspace' })).toBeNull();
   });
 });

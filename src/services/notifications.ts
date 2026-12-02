@@ -20,13 +20,15 @@ function toNotification(raw: unknown): AppNotification | null {
 }
 
 export const notificationsService = {
-  list: (params: { scope: string; filter: NotificationFilter; cursor?: string | null; limit?: number }): Promise<NotificationPage> =>
+  // `workspace` (a slug, or 'personal' for the ones that belong to no workspace) narrows the Personal list to one place; a workspace screen ignores it.
+  list: (params: { scope: string; filter: NotificationFilter; cursor?: string | null; limit?: number; workspace?: string }): Promise<NotificationPage> =>
     axiosInstance
       .get('/api/notifications', {
         headers: workspaceHeaders(params.scope),
         params: {
           limit: params.limit ?? PAGE_LIMIT,
           ...everything(params.scope),
+          ...(params.scope === 'personal' && params.workspace ? { workspace: params.workspace } : {}),
           ...(params.filter === 'unread' ? { unread: true } : {}),
           ...(params.filter === 'mentions' ? { type: 'mention' } : {}),
           ...(params.filter === 'responses' ? { type: 'form_activity' } : {}),
