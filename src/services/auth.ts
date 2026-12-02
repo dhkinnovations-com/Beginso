@@ -35,6 +35,23 @@ async function prepareFirebaseAuth(): Promise<void> {
   await authPreparation;
 }
 
+// The first sign-in after the server has been quiet can be slow (it makes its first calls to Google then), so one slow attempt is not an
+// error: it is tried again once, with the same sign-in token. The two waits add up to less than the sign-in form's own 30 seconds.
+const SESSION_FIRST_WAIT_MS = 12_000;
+const SESSION_RETRY_WAIT_MS = 15_000;
+
+const isTimeout = (error: unknown): boolean =>
+  (error as { code?: string })?.code === 'ECONNABORTED' || /timeout/i.test((error as { message?: string })?.message ?? '');
+
+async function postSession(body: Record<string, unknown>) {
+  try {
+    return await axiosInstance.post('/api/auth/session', body, { timeout: SESSION_FIRST_WAIT_MS });
+  } catch (error) {
+    if (!isTimeout(error)) throw error;
+    return axiosInstance.post('/api/auth/session', body, { timeout: SESSION_RETRY_WAIT_MS });
+  }
+}
+
 async function createBackendSession(
   user: User,
   name?: string,
@@ -42,11 +59,7 @@ async function createBackendSession(
   verifiedIdToken?: string
 ) {
   const idToken = verifiedIdToken ?? await user.getIdToken();
-  const { data } = await axiosInstance.post(
-    '/api/auth/session',
-    { token: idToken, ...(name ? { name } : {}), ...(isNewUser === undefined ? {} : { isNewUser }) },
-    { timeout: 10_000 }
-  );
+  const { data } = await postSession({ token: idToken, ...(name ? { name } : {}), ...(isNewUser === undefined ? {} : { isNewUser }) });
   // The backend cookie is now the only session credential the app needs. Removing
   // Firebase state prevents background refresh-token calls from protected pages.
   await signOut(auth);
