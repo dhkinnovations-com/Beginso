@@ -11,13 +11,15 @@ export interface LeaveBuilderModalProps {
   formTitle: string;
   /** Auto save is on: the changes were about to be saved by themselves. */
   autoSave?: boolean;
+  /** Replaces the sentence under the title, for a page that is not a form (the dashboard). */
+  description?: string;
   saving?: boolean;
   onSave: () => void;
   onDiscard: () => void;
   onStay: () => void;
 }
 
-export function LeaveBuilderModal({ isOpen, formTitle, autoSave = false, saving = false, onSave, onDiscard, onStay }: LeaveBuilderModalProps) {
+export function LeaveBuilderModal({ isOpen, formTitle, autoSave = false, description, saving = false, onSave, onDiscard, onStay }: LeaveBuilderModalProps) {
   const keepRef = useRef<HTMLButtonElement>(null);
 
   // Modal's focus trap focuses the first focusable (its close button) after mount; move focus to
@@ -35,9 +37,10 @@ export function LeaveBuilderModal({ isOpen, formTitle, autoSave = false, saving 
       onClose={onStay}
       title="You have unsaved changes"
       description={
-        autoSave
+        description ??
+        (autoSave
           ? `Auto save has not finished saving your changes to "${name}". Save them before you leave?`
-          : `Your changes to "${name}" are not saved yet. Save them before you leave?`
+          : `Your changes to "${name}" are not saved yet. Save them before you leave?`)
       }
     >
       <div className="flex flex-col-reverse gap-3 pt-4 border-t border-(--border-subtle) sm:flex-row sm:items-center">
