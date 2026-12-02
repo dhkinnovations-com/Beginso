@@ -210,6 +210,23 @@ describe('NotificationsView', () => {
     expect(row).not.toHaveTextContent('Message a');
   });
 
+  it('the personal list says which workspace each notification came from; a workspace list does not', () => {
+    withItems([note('a', { workspace: { id: 'w1', slug: 'acme', name: 'Acme Studio' } }), note('b')]);
+    const { unmount } = render(<NotificationsView scope="personal" />);
+    expect(screen.getByTitle('Workspace: Acme Studio')).toHaveTextContent('Acme Studio');
+    expect(screen.getAllByTitle(/^Workspace:/)).toHaveLength(1);
+    unmount();
+    render(<NotificationsView scope="acme" />);
+    expect(screen.queryByTitle(/^Workspace:/)).not.toBeInTheDocument();
+  });
+
+  it('opening one from the personal list goes to its own workspace', async () => {
+    withItems([note('a', { formId: 'f1', responseId: 'r1', workspace: { id: 'w1', slug: 'acme', name: 'Acme' } })]);
+    render(<NotificationsView scope="personal" />);
+    await userEvent.click(screen.getByRole('button', { name: /Title a/ }));
+    expect(push).toHaveBeenCalledWith('/forms/f1/inbox?responseId=r1&ws=acme');
+  });
+
   it('merges identical neighbours into one row, and opening it reads them all', async () => {
     withItems([
       note('a', { type: 'form_shared', formId: 'f1', message: 'Piyush shared it', role: 'viewer' }),

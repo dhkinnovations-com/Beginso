@@ -1,6 +1,6 @@
 'use client';
 
-import { AtSign, Bell, FilePenLine, HardDrive, Inbox, KeyRound, PartyPopper, Share2, UserPlus } from 'lucide-react';
+import { AtSign, Bell, Building2, FilePenLine, HardDrive, Inbox, KeyRound, PartyPopper, Share2, UserPlus } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatRelativeTime, formatResponseDate } from '@/lib/formatters';
 import { describeNotification } from '@/lib/notificationContent';
@@ -30,10 +30,12 @@ const KIND: Partial<Record<string, { icon: typeof Bell; tone: keyof typeof TONE 
 interface NotificationRowProps {
   notification: NotificationItem;
   onSelect: (notification: NotificationItem) => void;
+  /** The Personal list mixes workspaces, so each row says which one it came from. */
+  showWorkspace?: boolean;
 }
 
 /** The Recent responses row: avatar, a name over one line about it, and the time over the response's number. Used by the page and the bell. */
-export function NotificationRow({ notification, onSelect }: NotificationRowProps) {
+export function NotificationRow({ notification, onSelect, showWorkspace = false }: NotificationRowProps) {
   const { icon: Icon, tone } = KIND[notification.type] ?? { icon: Bell, tone: 'accent' as const };
   const { headline, sender, text, answer, reference } = describeNotification(notification);
   const unread = !notification.read;
@@ -56,6 +58,12 @@ export function NotificationRow({ notification, onSelect }: NotificationRowProps
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
             <span className={cn('min-w-0 truncate bg-body-sm text-(--text-primary)', unread ? 'font-semibold' : 'font-medium')}>{headline}</span>
+            {showWorkspace && notification.workspace && (
+              <span className="inline-flex min-w-0 max-w-32 shrink items-center gap-1 rounded-full bg-(--bg-sunken) px-2 bg-caption font-medium text-(--text-secondary)" title={`Workspace: ${notification.workspace.name}`}>
+                <Building2 size={11} aria-hidden="true" className="shrink-0" />
+                <span className="truncate">{notification.workspace.name}</span>
+              </span>
+            )}
             {notification.repeats && (
               <span className="shrink-0 rounded-full bg-(--bg-sunken) px-2 bg-caption font-semibold text-(--text-secondary)">{notification.repeats} times</span>
             )}

@@ -22,6 +22,8 @@ export interface AppNotification {
   responseGone?: boolean;
   /** form_shared: the role given. */
   role?: string;
+  /** The workspace it came from, when it came from one (the Personal list mixes them). */
+  workspace?: { id: string; slug: string; name: string };
 }
 
 // One cursor page of the notifications list. `nextCursor` is additive on the

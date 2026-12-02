@@ -119,7 +119,7 @@ export function NotificationBell({ scope = 'personal' }: NotificationBellProps) 
           ) : (
             <ul className="max-h-96 overflow-y-auto divide-y divide-(--border-subtle)">
               {notifications.map((notification) => (
-                <NotificationRow key={notification.id} notification={notification} onSelect={handleItemClick} />
+                <NotificationRow key={notification.id} notification={notification} onSelect={handleItemClick} showWorkspace={scope === 'personal'} />
               ))}
             </ul>
           )}
