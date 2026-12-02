@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LayoutTemplate, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { LeaveBuilderModal } from '@/components/form-builder/LeaveBuilderModal';
 import { Button } from '@/components/ui/Button';
 import { Menu } from '@/components/ui/Menu';
 import { DashboardGridSkeleton, SkeletonRegion } from '@/components/ui/PageSkeletons';
@@ -13,6 +14,7 @@ import { dashboardLayoutService } from '@/services/dashboardLayout';
 import { AddWidgetDrawer } from './AddWidgetDrawer';
 import { DashboardGrid } from './DashboardGrid';
 import { LayoutPicker } from './LayoutPicker';
+import { useDashboardLeaveGuard } from './useDashboardLeaveGuard';
 import type { MetricMap, Widget } from './types';
 
 let seq = 0;
@@ -82,6 +84,14 @@ export function useCustomDashboard({ scope, defaults, metrics, canEdit = true, e
     onError: () => toast("Couldn't reset the dashboard. Try again.", 'error'),
   });
 
+  // A draft counts as unsaved only once it differs from what is saved: opening Customize and changing nothing asks nothing.
+  const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(saved);
+  const guard = useDashboardLeaveGuard({
+    dirty,
+    onSave: () => save.mutateAsync(draft ?? saved).then(() => true, () => false),
+    onDiscard: () => setDraft(null),
+  });
+
   // Same size as the buttons beside it in the page header (Create Form, Templates): a small Customize next to full-size ones looked mismatched.
   const toolbar = canEdit ? (
     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -126,6 +136,15 @@ export function useCustomDashboard({ scope, defaults, metrics, canEdit = true, e
           setDraft(widgets);
           setChoosingLayout(false);
         }}
+      />
+      <LeaveBuilderModal
+        isOpen={guard.open}
+        formTitle=""
+        description="Your changes to this dashboard are not saved yet. Save them before you leave?"
+        saving={guard.saving}
+        onSave={guard.saveAndLeave}
+        onDiscard={guard.discard}
+        onStay={guard.stay}
       />
       <AddWidgetDrawer isOpen={adding} onClose={() => setAdding(false)} metrics={metrics} onAdd={(w) => setDraft((d) => [...(d ?? saved), { ...w, id: uid() }])} />
     </>
