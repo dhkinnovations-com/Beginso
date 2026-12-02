@@ -152,7 +152,7 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
               <Card padded={false} className="overflow-hidden">
                 <ul className="divide-y divide-(--border-subtle)">
                   {collapseRepeats(group.items).map((n) => (
-                    <NotificationRow key={n.id} notification={n} onSelect={handleSelect} />
+                    <NotificationRow key={n.id} notification={n} onSelect={handleSelect} showWorkspace={scope === 'personal'} />
                   ))}
                 </ul>
               </Card>

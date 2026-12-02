@@ -4,7 +4,9 @@ import type { AppNotification } from '@/types/notification';
 // notifications carry a `responseId` and open the Inbox at that response (the existing
 // `?responseId=` contract). Returns null for notifications with nowhere to go. `formId` and
 // `responseId` come from server data, never from a URL param.
-export function resolveNotificationTarget(notification: AppNotification, scope: string = 'personal'): string | null {
+export function resolveNotificationTarget(notification: AppNotification, viewedFrom: string = 'personal'): string | null {
+  // The Personal list mixes workspaces: a notification opens in the workspace it came from.
+  const scope = viewedFrom === 'personal' && notification.workspace ? notification.workspace.slug : viewedFrom;
   if (notification.type === 'form_shared') return '/shared';
   if (notification.type === 'storage_warning') return '/trash';
   if (notification.type === 'welcome') return scope !== 'personal' ? `/w/${encodeURIComponent(scope)}` : '/dashboard';
