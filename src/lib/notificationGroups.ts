@@ -20,7 +20,7 @@ export function collapseRepeats(items: AppNotification[]): NotificationItem[] {
   const rows: NotificationItem[] = [];
   for (const n of items) {
     const last = rows[rows.length - 1];
-    const same = last && !n.responseId && !last.responseId && last.type === n.type && last.formId === n.formId && last.message === n.message;
+    const same = last && !n.responseId && !last.responseId && last.type === n.type && last.formId === n.formId && last.message === n.message && last.workspace?.id === n.workspace?.id;
     if (!same) {
       rows.push({ ...n, unreadIds: n.read ? [] : [n.id] });
       continue;

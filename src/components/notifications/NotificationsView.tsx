@@ -9,11 +9,13 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Select } from '@/components/ui/Select';
 import { Tabs } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/Toast';
 import { NotificationRow } from './NotificationRow';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useNotificationActions } from '@/hooks/useNotificationActions';
+import { useWorkspaceList } from '@/hooks/useWorkspaceDestinations';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
 import { useWorkspaceTimezone } from '@/hooks/useWorkspaceTimezone';
 import { collapseRepeats, groupNotifications, type NotificationItem } from '@/lib/notificationGroups';
@@ -56,7 +58,13 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
   const [announcement, setAnnouncement] = useState('');
   const { toast } = useToast();
 
-  const listQuery = useNotifications(scope, filter);
+  // Personal only: narrow the list to one workspace (or to the notifications that belong to none). Kept in the address so it survives a reload.
+  const isPersonal = scope === 'personal';
+  const workspaces = useWorkspaceList(isPersonal).data ?? [];
+  const picked = isPersonal ? searchParams.get('workspace') : null;
+  const workspace = picked && (picked === 'personal' || workspaces.some((w) => w.slug === picked)) ? picked : undefined;
+
+  const listQuery = useNotifications(scope, filter, { workspace });
   const { data: unreadCount = 0 } = useUnreadCount(scope);
   const { markAllRead, markRead } = useNotificationActions(scope);
 
@@ -67,6 +75,14 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
     const params = new URLSearchParams(searchParams.toString());
     if (id === 'all') params.delete('tab');
     else params.set('tab', id);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname);
+  }
+
+  function changeWorkspace(value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set('workspace', value);
+    else params.delete('workspace');
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname);
   }
@@ -96,9 +112,20 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
         description={unreadCount > 0 ? `${unreadCount} unread` : 'Nothing unread'}
         actionsAlign="center"
         actions={
-          <Button variant="ghost" onClick={handleMarkAll} isLoading={markAllRead.isPending} disabled={unreadCount === 0}>
-            Mark all as read
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {isPersonal && workspaces.length > 0 && (
+              <Select id="notifications-workspace" aria-label="Workspace" value={workspace ?? ''} onChange={(e) => changeWorkspace(e.target.value)}>
+                <option value="">All workspaces</option>
+                <option value="personal">Personal</option>
+                {workspaces.map((w) => (
+                  <option key={w.slug} value={w.slug}>{w.name}</option>
+                ))}
+              </Select>
+            )}
+            <Button variant="ghost" onClick={handleMarkAll} isLoading={markAllRead.isPending} disabled={unreadCount === 0}>
+              Mark all as read
+            </Button>
+          </div>
         }
       />
       <OfflineBanner />
@@ -152,7 +179,7 @@ export function NotificationsView({ scope }: NotificationsViewProps) {
               <Card padded={false} className="overflow-hidden">
                 <ul className="divide-y divide-(--border-subtle)">
                   {collapseRepeats(group.items).map((n) => (
-                    <NotificationRow key={n.id} notification={n} onSelect={handleSelect} />
+                    <NotificationRow key={n.id} notification={n} onSelect={handleSelect} showWorkspace={scope === 'personal'} />
                   ))}
                 </ul>
               </Card>
