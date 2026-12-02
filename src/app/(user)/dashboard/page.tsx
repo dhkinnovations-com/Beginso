@@ -78,7 +78,9 @@ export default function DashboardPage() {
     publishedForms: formsLoaded ? Math.min(analytics.publishedForms, formsData.total) : analytics.publishedForms,
   };
 
-  const metrics = personalMetrics(effectiveCounts, responseTrend, formsData?.forms ?? [], analytics?.locations);
+  const metrics = personalMetrics(effectiveCounts, responseTrend, formsData?.forms ?? [], analytics?.locations, analytics?.workspaces);
+  // Someone who belongs to workspaces sees their numbers here even before creating a form of their own.
+  const hasWorkspaces = (analytics?.workspaces?.total ?? 0) > 0;
 
   // ONE loading state for the whole page: signing in, the forms list, and (when there are forms) the stats and the widget
   // layout. It is the same skeleton as the route's loading.tsx, so nothing is swapped for a different one on the way.
@@ -89,7 +91,7 @@ export default function DashboardPage() {
     metrics,
     enabled: dashboardEnabled,
   });
-  const homeLoading = authLoading || formsLoading || (hasForms && (analyticsLoading || dashboard.loading));
+  const homeLoading = authLoading || formsLoading || ((hasForms || hasWorkspaces || analyticsLoading) && (analyticsLoading || dashboard.loading));
 
   // `formsData` (the filtered, personal-only forms list) is ground truth for "how many personal
   // forms actually exist". `analytics.totalForms` (GET /api/dashboard/analytics, a separate
@@ -111,7 +113,7 @@ export default function DashboardPage() {
         description={WELCOME_DESCRIPTION}
         actions={
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {hasForms && dashboard.toolbar}
+            {(hasForms || hasWorkspaces) && dashboard.toolbar}
             {!dashboard.editing && (
               <ButtonLink href="/forms/new" className="shrink-0">
                 <Plus size={16} className="mr-2" />
@@ -132,9 +134,10 @@ export default function DashboardPage() {
           </Alert>
           <Button onClick={() => void refetchForms()}>Try again</Button>
         </Card>
-      ) : !hasForms ? (
+      ) : !hasForms && !hasWorkspaces ? (
         <FirstRunHome />
       ) : (
+        // hasForms, or workspaces only: with no form of your own the cards show your workspaces and the lists below stay empty-friendly.
         <>
           {/* Gated on formsLoaded (not analyticsLoading) — rendering the cards before we know
               hasForms flashed them on every reload for a zero-forms account. */}
@@ -149,7 +152,8 @@ export default function DashboardPage() {
                 </ButtonLink>
               </div>
               <Card padded={false} className="divide-y divide-(--border-subtle) overflow-hidden">
-                {formsData.forms.slice(0, YOUR_FORMS_SHOWN).map((form) => (
+                {!hasForms && <p className="px-4 py-6 text-center bg-body-sm text-(--text-muted)">You have no forms of your own yet.</p>}
+                {(formsData?.forms ?? []).slice(0, YOUR_FORMS_SHOWN).map((form) => (
                   <Link
                     key={form._id}
                     href={`/forms/${form._id}/edit`}
