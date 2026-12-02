@@ -23,6 +23,26 @@ export interface ResponseLocation {
   accuracyKm?: number | null;
 }
 
+/** One workspace the person belongs to, with its counts (forms not archived, responses not deleted). */
+export interface WorkspaceRow {
+  id: string;
+  slug: string;
+  name: string;
+  forms: number;
+  responses: number;
+  responsesThisMonth: number;
+}
+
+/** Totals over every workspace the person belongs to, sent to the personal Home only. `items` lists the busiest ones. */
+export interface WorkspaceTotals {
+  total: number;
+  owned: number;
+  forms: number;
+  responses: number;
+  responsesThisMonth: number;
+  items: WorkspaceRow[];
+}
+
 export interface DashboardAnalytics {
   totalForms: number;
   publishedForms: number;
@@ -31,4 +51,6 @@ export interface DashboardAnalytics {
   recentActivity: DashboardActivity[];
   /** Absent when the server predates locations. */
   locations?: ResponseLocation[];
+  /** Absent for a workspace Home and when the server predates it. */
+  workspaces?: WorkspaceTotals;
 }

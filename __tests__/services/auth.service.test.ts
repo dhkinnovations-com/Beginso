@@ -115,7 +115,7 @@ describe('Auth Service', () => {
       const { authService } = await import('@/services/auth');
       const result = await authService.login('test@test.com', 'password123');
 
-      expect(mockPost).toHaveBeenCalledWith('/api/auth/session', { token: 'real.id.token' }, { timeout: 10_000 });
+      expect(mockPost).toHaveBeenCalledWith('/api/auth/session', { token: 'real.id.token' }, { timeout: 12_000 });
       expect(signOut).toHaveBeenCalled();
       expect(result).toEqual(mockSessionData);
     });
@@ -163,7 +163,7 @@ describe('Auth Service', () => {
       expect(mockPost).toHaveBeenCalledWith(
         '/api/auth/session',
         { token: 'real.id.token', name: 'Test User', isNewUser: true },
-        { timeout: 10_000 }
+        { timeout: 12_000 }
       );
       expect(signOut).toHaveBeenCalled();
       expect(result).toEqual(mockSessionData);
@@ -353,10 +353,48 @@ describe('Auth Service', () => {
         2,
         '/api/auth/session',
         { token: 'verified.id.token', name: 'Test User' },
-        { timeout: 10_000 }
+        { timeout: 12_000 }
       );
       expect(signOut).toHaveBeenCalled();
       (auth as { currentUser: unknown }).currentUser = null;
     });
+  });
+});
+
+describe('a slow first sign-in', () => {
+  const timeoutError = () => Object.assign(new Error('timeout of 12000ms exceeded'), { code: 'ECONNABORTED' });
+  const wrongPassword = () => Object.assign(new Error('Request failed with status code 401'), { code: 'ERR_BAD_REQUEST', response: { status: 401 } });
+  const signedIn = async () => {
+    const { signInWithEmailAndPassword } = await import('firebase/auth');
+    (signInWithEmailAndPassword as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      user: { emailVerified: true, getIdToken: vi.fn().mockResolvedValue('real.id.token') },
+    });
+  };
+
+  it('tries the session once more, with the same token, when the first wait runs out, and then succeeds', async () => {
+    await signedIn();
+    mockPost.mockReset();
+    mockPost.mockRejectedValueOnce(timeoutError()).mockResolvedValueOnce({ data: { token: 'session.jwt', user: { id: 'u1' } } });
+    const { authService } = await import('@/services/auth');
+    const result = await authService.login('test@test.com', 'password123');
+    expect(result).toEqual({ token: 'session.jwt', user: { id: 'u1' } });
+    expect(mockPost).toHaveBeenCalledTimes(2);
+    expect(mockPost).toHaveBeenNthCalledWith(1, '/api/auth/session', { token: 'real.id.token' }, { timeout: 12_000 });
+    expect(mockPost).toHaveBeenNthCalledWith(2, '/api/auth/session', { token: 'real.id.token' }, { timeout: 15_000 });
+  });
+
+  it('gives up after the second wait, and does not retry anything that is not a timeout', async () => {
+    await signedIn();
+    mockPost.mockReset();
+    mockPost.mockRejectedValue(timeoutError());
+    const { authService } = await import('@/services/auth');
+    await expect(authService.login('test@test.com', 'password123')).rejects.toThrow(/timeout/);
+    expect(mockPost).toHaveBeenCalledTimes(2);
+
+    await signedIn();
+    mockPost.mockReset();
+    mockPost.mockRejectedValue(wrongPassword());
+    await expect(authService.login('test@test.com', 'password123')).rejects.toThrow(/401/);
+    expect(mockPost).toHaveBeenCalledTimes(1);
   });
 });

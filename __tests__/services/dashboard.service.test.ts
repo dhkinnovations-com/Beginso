@@ -71,3 +71,24 @@ describe('dashboardService', () => {
     await expect(dashboardService.getAnalytics()).rejects.toThrow('Invalid dashboard analytics response');
   });
 });
+
+describe('dashboardService workspace totals', () => {
+  const base = { totalForms: 1, publishedForms: 1, totalResponses: 2, responsesThisMonth: 1, recentActivity: [] as unknown[] };
+  const row = { id: 'w1', slug: 'acme', name: 'Acme', forms: 2, responses: 5, responsesThisMonth: 1 };
+  const send = (workspaces: unknown) => {
+    mockGet.mockReset();
+    mockGet.mockResolvedValueOnce({ data: { success: true, analytics: { ...base, workspaces } } });
+    return dashboardService.getAnalytics();
+  };
+
+  it('keeps a well-formed block and drops malformed rows', async () => {
+    const r = await send({ total: 2, owned: 1, forms: 2, responses: 5, responsesThisMonth: 1, items: [row, { id: 'bad' }] });
+    expect(r.workspaces).toEqual({ total: 2, owned: 1, forms: 2, responses: 5, responsesThisMonth: 1, items: [row] });
+  });
+
+  it('treats a missing or malformed block as no workspace data, never an error', async () => {
+    expect((await send(undefined)).workspaces).toBeUndefined();
+    expect((await send({ total: -1, items: [] })).workspaces).toBeUndefined();
+    expect((await send('x')).workspaces).toBeUndefined();
+  });
+});

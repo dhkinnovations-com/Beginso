@@ -1,13 +1,13 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Plus } from 'lucide-react';
+import { Hash, MapPin, PieChart, Plus, TrendingUp, type LucideIcon } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { KpiCard, type KpiData, type KpiTone, type KpiVariant } from '@/components/ui/KpiCard';
 import { bx } from '@/lib/utils';
 import { CHART_LABEL, ChartWidget } from './ChartWidget';
 import { MapWidget } from './MapWidget';
-import { TONES, chartsFor, isKpi, isLocations, type ChartKind, type MetricMap, type Widget, type WidgetWidth } from './types';
+import { TONES, chartsFor, isKpi, isLocations, isSegments, isSeries, type ChartKind, type MetricMap, type Widget, type WidgetWidth } from './types';
 
 const NAMES: Record<number, string> = {
   1: 'Minimal', 2: 'Solid', 3: 'With bars', 4: 'Progress ring', 5: 'Ring + status', 6: 'Ring + status', 7: 'Icon + change',
@@ -39,6 +39,14 @@ function supports(v: KpiVariant, d: KpiData): boolean {
 // Comparison, Mini donut, and both "Ring + status" - they differ only in the colour of the status, and look like Progress ring). They are only hidden here - KpiCard still draws them, so a dashboard that already uses one keeps working.
 const NOT_OFFERED: KpiVariant[] = [5, 6, 7, 11, 12, 13, 15, 16];
 const ALL = Array.from({ length: 20 }, (_, i) => (i + 1) as KpiVariant).filter((v) => !NOT_OFFERED.includes(v));
+
+// The data options are grouped by topic (what a person is asking about); the icon in front of each shows what it draws. A key not listed lands in "Other".
+const TOPICS: { title: string; keys: string[] }[] = [
+  { title: 'Forms', keys: ['totalForms', 'publishedForms', 'avgPerForm', 'formsByStatus'] },
+  { title: 'Responses', keys: ['totalResponses', 'responsesThisMonth', 'responseTrend', 'responsesByForm', 'responseMap'] },
+  { title: 'Workspaces', keys: ['totalWorkspaces', 'workspaceForms', 'workspaceResponses', 'workspaceResponsesThisMonth', 'responsesByWorkspace'] },
+];
+const shapeIcon = (m: unknown): LucideIcon => (isSeries(m) ? TrendingUp : isSegments(m) ? PieChart : isLocations(m) ? MapPin : Hash);
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -104,22 +112,40 @@ export function AddWidgetDrawer({ isOpen, onClose, metrics, onAdd }: Props) {
     <Drawer isOpen={isOpen} onClose={onClose} width={760} title="Add widget" description="Choose what to show, then click a style to add it. You can resize, move and recolour it afterwards.">
       <div className="flex flex-col gap-6">
         <Step n={1} title="What do you want to show?">
-          <div role="radiogroup" aria-label="Data" className="flex flex-wrap gap-2">
-            {keys.map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={k === metric}
-                onClick={() => setMetric(k)}
-                className={bx(
-                  'rounded-full border px-3 py-1.5 text-sm transition-colors',
-                  k === metric ? 'border-(--action-primary) bg-(--action-primary) text-white' : 'border-(--border-default) text-(--text-secondary) hover:bg-(--surface-hover)',
-                )}
-              >
-                {nameOf(k)}
-              </button>
-            ))}
+          <div role="radiogroup" aria-label="Data" className="flex flex-col gap-4">
+            {[...TOPICS, { title: 'Other', keys: keys.filter((k) => !TOPICS.some((t) => t.keys.includes(k))) }].map((t) => {
+              const ks = t.keys.filter((k) => keys.includes(k));
+              if (!ks.length) return null;
+              return (
+                <div key={t.title} className="flex flex-col gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-(--text-muted)">{t.title}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {ks.map((k) => {
+                      const mk = metrics[k];
+                      const Icon = shapeIcon(mk);
+                      const on = k === metric;
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          aria-label={nameOf(k)}
+                          onClick={() => setMetric(k)}
+                          className={bx(
+                            'flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-(--action-primary)',
+                            on ? 'border-(--action-primary) bg-(--action-primary) text-white' : 'border-(--border-default) text-(--text-secondary) hover:bg-(--surface-hover)',
+                          )}
+                        >
+                          <Icon className="size-3.5 flex-none" aria-hidden />
+                          {nameOf(k)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </Step>
 

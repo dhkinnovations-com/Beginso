@@ -166,7 +166,8 @@ test.describe('builder: saving by hand (the default)', () => {
     expect(r!.x + r!.width).toBeLessThanOrEqual(360);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     const settings = await page.getByRole('tab', { name: 'Settings' }).boundingBox();
-    expect(settings!.x + settings!.width).toBeLessThanOrEqual(s!.x + 1); // no tab is cut off behind the button
+    // no tab is cut off behind the button, with room to spare: other systems draw the same words a few pixels wider
+    expect(s!.x - (settings!.x + settings!.width)).toBeGreaterThanOrEqual(6);
 
     // Scrolled far down, Save is still in reach.
     await page.getByRole('button', { name: 'Select Original question field' }).click({ position: { x: 90, y: 20 } });

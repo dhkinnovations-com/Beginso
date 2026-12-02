@@ -8,6 +8,7 @@ import { ToastProvider } from '@/components/ui/Toast';
 const mockGet = vi.fn();
 const mockSave = vi.fn();
 const mockReset = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('@/services/dashboardLayout', () => ({
   dashboardLayoutService: {
     get: (...a: unknown[]) => mockGet(...a),

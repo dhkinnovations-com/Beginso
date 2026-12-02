@@ -57,7 +57,7 @@ export function BuilderTabs({ activeTab, onChange, canUndo, canRedo, onUndo, onR
                 aria-selected={isActive}
                 onClick={() => onChange(tab.id)}
                 className={cn(
-                  'px-1.5 sm:px-3 md:px-6 py-3 lg:py-0 bg-body font-semibold whitespace-nowrap transition-all border-b-2 focus:outline-none min-h-11 min-w-15',
+                  'px-1 sm:px-3 md:px-6 py-3 lg:py-0 bg-body font-semibold whitespace-nowrap transition-all border-b-2 focus:outline-none min-h-11 min-w-12 sm:min-w-15',
                   isActive
                     ? 'border-(--action-primary-hover) text-(--accent-soft-text)'
                     : 'border-transparent text-(--text-muted) hover:text-(--text-primary) hover:border-(--border-default)'
