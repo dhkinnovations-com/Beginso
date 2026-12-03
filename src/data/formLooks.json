@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 6,
   "looks": [
     {
       "id": "clean",
@@ -310,6 +310,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -339,6 +340,12 @@
           },
           "cover": {
             "height": 120
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#2457D6"
           }
         }
       }
@@ -362,6 +369,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -387,10 +395,16 @@
           "buttons": {
             "size": "default",
             "width": "fill",
-            "hover": "darken"
+            "hover": "lift"
           },
           "cover": {
             "height": 120
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "success": {
+            "colour": "#C4491C"
           }
         }
       }
@@ -414,6 +428,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -437,12 +452,18 @@
             "heading": "dm_serif_display"
           },
           "buttons": {
-            "size": "default",
-            "width": "fill",
+            "size": "small",
+            "width": "auto",
             "hover": "darken"
           },
           "cover": {
             "height": 120
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "success": {
+            "colour": "#7A5C3E"
           }
         }
       }
@@ -466,6 +487,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -489,9 +511,23 @@
             "heading": "bebas_neue"
           },
           "buttons": {
-            "size": "default",
+            "size": "large",
             "width": "fill",
             "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "cover": {
+            "height": 160
+          },
+          "success": {
+            "colour": "#F0B429"
+          },
+          "layout": {
+            "panelSide": "start",
+            "panelSplit": 40,
+            "panelText": "bottom"
           }
         }
       }
@@ -515,6 +551,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -540,10 +577,16 @@
           "buttons": {
             "size": "default",
             "width": "fill",
-            "hover": "darken"
+            "hover": "lift"
           },
           "cover": {
             "height": 120
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "success": {
+            "colour": "#C93A21"
           }
         }
       }
@@ -567,6 +610,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -596,6 +640,12 @@
           },
           "cover": {
             "height": 120
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "success": {
+            "colour": "#0E7C86"
           }
         }
       }
@@ -619,6 +669,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -645,6 +696,15 @@
             "size": "default",
             "width": "fill",
             "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "cover": {
+            "height": 120
+          },
+          "success": {
+            "colour": "#111111"
           }
         }
       }
@@ -668,6 +728,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -694,6 +755,15 @@
             "size": "default",
             "width": "fill",
             "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "cover": {
+            "height": 120
+          },
+          "success": {
+            "colour": "#5B8DEF"
           }
         }
       }
@@ -717,6 +787,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -743,6 +814,20 @@
             "size": "default",
             "width": "fill",
             "hover": "darken"
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "cover": {
+            "height": 200
+          },
+          "success": {
+            "colour": "#B93A12"
+          },
+          "layout": {
+            "panelSide": "end",
+            "panelSplit": 45,
+            "panelText": "top"
           }
         }
       }
@@ -766,6 +851,7 @@
         "backgroundStyle": "solid",
         "panelTreatment": "solid",
         "fieldGrouping": "single",
+        "showProgress": true,
         "theme": {
           "v": 1,
           "colors": {
@@ -791,7 +877,1365 @@
           "buttons": {
             "size": "default",
             "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "cover": {
+            "height": 140
+          },
+          "success": {
+            "colour": "#B3261E"
+          }
+        }
+      }
+    },
+    {
+      "id": "ocean-breeze",
+      "name": "Ocean Breeze",
+      "note": "A soft sea picture behind a white card, a banner of waves, tiles and dots.",
+      "goodFor": "Travel, bookings, health, trips",
+      "layout": "classic",
+      "branding": {
+        "primaryColor": "#0E7490",
+        "backgroundColor": "#E6F4F7",
+        "fontFamily": "nunito",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "auto",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/ocean-mist.jpg",
+        "coverImageUrl": "/form-pictures/calm-waves.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#0F2A36",
+            "card": "#FFFFFF",
+            "field": "#F3FAFC",
+            "fieldBorder": "#5E8494",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 12,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 20,
+            "shadow": 30
+          },
+          "fonts": {
+            "heading": "outfit"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "background": {
+            "darken": 0,
+            "blur": 0
+          },
+          "cover": {
+            "height": 200
+          },
+          "success": {
+            "colour": "#0E7490"
+          }
+        }
+      }
+    },
+    {
+      "id": "sunset-glow",
+      "name": "Sunset Glow",
+      "note": "A peach-to-pink page, a sunset picture beside the form, big lifting buttons.",
+      "goodFor": "Workshops, fundraisers, markets, events",
+      "layout": "split_feature",
+      "branding": {
+        "primaryColor": "#C2410C",
+        "backgroundColor": "#FFE9D6",
+        "fontFamily": "poppins",
+        "typeScale": "default",
+        "cardStyle": "elevated",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "gradient",
+        "panelTreatment": "image",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "coverImageUrl": "/form-pictures/sunset-orange.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#3B1D12",
+            "card": "#FFFFFF",
+            "field": "#FFF6EF",
+            "fieldBorder": "#9A6B52",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 14,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 24,
+            "shadow": 40
+          },
+          "fonts": {
+            "heading": "dm_serif_display"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "layout": {
+            "panelSide": "end",
+            "panelSplit": 42,
+            "panelText": "bottom"
+          },
+          "background": {
+            "from": "#FFE9D6",
+            "to": "#FBD0E6",
+            "angle": 135
+          },
+          "cover": {
+            "height": 220
+          },
+          "success": {
+            "colour": "#C2410C"
+          }
+        }
+      }
+    },
+    {
+      "id": "neon-night",
+      "name": "Neon Night",
+      "note": "A plum night sky, a dark card with a pink glow button and mono headings.",
+      "goodFor": "Gaming, music, launches, polls",
+      "layout": "card_stack",
+      "branding": {
+        "primaryColor": "#E879F9",
+        "backgroundColor": "#12081F",
+        "fontFamily": "space_grotesk",
+        "typeScale": "default",
+        "cardStyle": "bordered",
+        "buttonStyle": "solid",
+        "buttonRadius": "8px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/plum-night.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#F5EEFF",
+            "card": "#1C1033",
+            "field": "#27184A",
+            "fieldBorder": "#9C8CC8",
+            "buttonText": "#1C1033"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 8,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 16,
+            "shadow": 0
+          },
+          "fonts": {
+            "heading": "space_mono"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "background": {
+            "darken": 25,
+            "blur": 0
+          },
+          "cover": {
+            "height": 160
+          },
+          "success": {
+            "colour": "#E879F9"
+          }
+        }
+      }
+    },
+    {
+      "id": "forest-calm",
+      "name": "Forest Calm",
+      "note": "Green waves behind a white card, serif text, a forest picture beside the form.",
+      "goodFor": "Community, volunteers, nonprofits, courses",
+      "layout": "split_feature",
+      "branding": {
+        "primaryColor": "#166534",
+        "backgroundColor": "#E8F3EA",
+        "fontFamily": "lora",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "8px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "image",
+        "fieldGrouping": "auto",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/forest-waves.jpg",
+        "coverImageUrl": "/form-pictures/forest-glow.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#14291C",
+            "card": "#FFFFFF",
+            "field": "#FFFFFF",
+            "fieldBorder": "#5F7D6B",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 10,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 14,
+            "shadow": 20
+          },
+          "fonts": {
+            "heading": "fraunces"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
             "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "layout": {
+            "panelSide": "start",
+            "panelSplit": 45,
+            "panelText": "top"
+          },
+          "background": {
+            "darken": 0,
+            "blur": 0
+          },
+          "cover": {
+            "height": 180
+          },
+          "success": {
+            "colour": "#166534"
+          }
+        }
+      }
+    },
+    {
+      "id": "blueprint-grid",
+      "name": "Blueprint Grid",
+      "note": "A drawing-paper grid, outlined buttons, labels beside the fields, mono headings.",
+      "goodFor": "Internal requests, inspections, IT, operations",
+      "layout": "compact",
+      "branding": {
+        "primaryColor": "#1E40AF",
+        "backgroundColor": "#EAF0FA",
+        "fontFamily": "inter",
+        "typeScale": "compact",
+        "cardStyle": "bordered",
+        "buttonStyle": "outline",
+        "buttonRadius": "4px",
+        "formWidth": "wide",
+        "spacing": "compact",
+        "backgroundStyle": "grid",
+        "panelTreatment": "pattern",
+        "fieldGrouping": "auto",
+        "showProgress": true,
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#0B1B3A",
+            "card": "#FFFFFF",
+            "field": "#FFFFFF",
+            "fieldBorder": "#566A8F",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 2,
+            "label": "start",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 4,
+            "shadow": 0
+          },
+          "fonts": {
+            "heading": "space_mono"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "auto",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "cover": {
+            "height": 120
+          },
+          "success": {
+            "colour": "#1E40AF"
+          }
+        }
+      }
+    },
+    {
+      "id": "pastel-mesh",
+      "name": "Pastel Mesh",
+      "note": "A soft pink mesh page, round tiles, big pill buttons and dots.",
+      "goodFor": "Kids, families, pets, parties, polls",
+      "layout": "guided",
+      "branding": {
+        "primaryColor": "#9D174D",
+        "backgroundColor": "#FDEBF6",
+        "fontFamily": "outfit",
+        "typeScale": "large",
+        "cardStyle": "elevated",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "narrow",
+        "spacing": "spacious",
+        "backgroundStyle": "mesh",
+        "panelTreatment": "gradient",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#3B0F2A",
+            "card": "#FFFFFF",
+            "field": "#FFF4FA",
+            "fieldBorder": "#A8567F",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 18,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 28,
+            "shadow": 30
+          },
+          "fonts": {
+            "heading": "quicksand"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "auto",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "cover": {
+            "height": 180
+          },
+          "success": {
+            "colour": "#9D174D"
+          }
+        }
+      }
+    },
+    {
+      "id": "paper-ink",
+      "name": "Paper & Ink",
+      "note": "Cream paper with a dotted page, a serif voice, underlined fields and a small brown button.",
+      "goodFor": "Consent, letters, writing, school forms",
+      "layout": "open",
+      "branding": {
+        "primaryColor": "#5B3A1E",
+        "backgroundColor": "#F5EEDC",
+        "fontFamily": "merriweather",
+        "typeScale": "default",
+        "cardStyle": "bordered",
+        "buttonStyle": "solid",
+        "buttonRadius": "4px",
+        "formWidth": "narrow",
+        "spacing": "spacious",
+        "backgroundStyle": "dots",
+        "panelTreatment": "pattern",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#2B2118",
+            "card": "#FFFDF7",
+            "field": "#FFFDF7",
+            "fieldBorder": "#7A6652",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "underline",
+            "radius": 0,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 2,
+            "shadow": 0
+          },
+          "fonts": {
+            "heading": "playfair_display"
+          },
+          "buttons": {
+            "size": "small",
+            "width": "auto",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "cover": {
+            "height": 120
+          },
+          "success": {
+            "colour": "#5B3A1E"
+          }
+        }
+      }
+    },
+    {
+      "id": "citrus-pop",
+      "name": "Citrus Pop",
+      "note": "A lemon page, a bright lime picture panel, pill fields, tiles and tall condensed headings.",
+      "goodFor": "Sales, giveaways, offers, quick polls",
+      "layout": "split_feature",
+      "branding": {
+        "primaryColor": "#4D7C0F",
+        "backgroundColor": "#FFF9C4",
+        "fontFamily": "poppins",
+        "typeScale": "large",
+        "cardStyle": "elevated",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "image",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/citrus-light.jpg",
+        "coverImageUrl": "/form-pictures/teal-lime.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#1E2A0B",
+            "card": "#FFFFFF",
+            "field": "#FBFFEF",
+            "fieldBorder": "#6B7F45",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 32,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 24,
+            "shadow": 40
+          },
+          "fonts": {
+            "heading": "bebas_neue"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "auto",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "layout": {
+            "panelSide": "start",
+            "panelSplit": 40,
+            "panelText": "bottom"
+          },
+          "background": {
+            "darken": 0,
+            "blur": 0
+          },
+          "cover": {
+            "height": 200
+          },
+          "success": {
+            "colour": "#4D7C0F"
+          }
+        }
+      }
+    },
+    {
+      "id": "mono-studio",
+      "name": "Mono Studio",
+      "note": "Black on grey, a hairline card, square filled fields and a tall black button.",
+      "goodFor": "Studios, consulting, portfolios, quotes",
+      "layout": "focus",
+      "branding": {
+        "primaryColor": "#111111",
+        "backgroundColor": "#EDEDED",
+        "fontFamily": "plus_jakarta_sans",
+        "typeScale": "large",
+        "cardStyle": "bordered",
+        "buttonStyle": "solid",
+        "buttonRadius": "4px",
+        "formWidth": "narrow",
+        "spacing": "spacious",
+        "backgroundStyle": "solid",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#111111",
+            "card": "#FFFFFF",
+            "field": "#F3F3F3",
+            "fieldBorder": "#6E6E6E",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 0,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 0,
+            "shadow": 0
+          },
+          "fonts": {
+            "heading": "inter"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "cover": {
+            "height": 120
+          },
+          "success": {
+            "colour": "#111111"
+          }
+        }
+      }
+    },
+    {
+      "id": "dune-estate",
+      "name": "Dune Estate",
+      "note": "Sand dunes behind a warm card, a serif headline, deep teal accents.",
+      "goodFor": "Real estate, rentals, property, hospitality",
+      "layout": "classic",
+      "branding": {
+        "primaryColor": "#115E59",
+        "backgroundColor": "#F3E9D8",
+        "fontFamily": "source_serif_4",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "8px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "auto",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/sand-dunes.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#1F2A28",
+            "card": "#FFFBF5",
+            "field": "#FFFFFF",
+            "fieldBorder": "#6F7E78",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 6,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 8,
+            "shadow": 20
+          },
+          "fonts": {
+            "heading": "dm_serif_display"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "background": {
+            "darken": 0,
+            "blur": 0
+          },
+          "cover": {
+            "height": 160
+          },
+          "success": {
+            "colour": "#115E59"
+          }
+        }
+      }
+    },
+    {
+      "id": "deep-ocean",
+      "name": "Deep Ocean",
+      "note": "A dark sea page, a navy card, a glowing teal button, one question at a time.",
+      "goodFor": "Surveys, product research, tech sign-ups",
+      "layout": "focus",
+      "branding": {
+        "primaryColor": "#2DD4BF",
+        "backgroundColor": "#041C2E",
+        "fontFamily": "inter",
+        "typeScale": "large",
+        "cardStyle": "elevated",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/deep-sea.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#E6F4F7",
+            "card": "#0B2438",
+            "field": "#103049",
+            "fieldBorder": "#6E93AB",
+            "buttonText": "#042F2E"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 12,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 20,
+            "shadow": 40
+          },
+          "fonts": {
+            "heading": "space_grotesk"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#2DD4BF"
+          }
+        }
+      }
+    },
+    {
+      "id": "electric-launch",
+      "name": "Electric Launch",
+      "note": "A bright blue page, a crisp white card and a numbered step list.",
+      "goodFor": "Product launches, registrations, onboarding",
+      "layout": "steps",
+      "branding": {
+        "primaryColor": "#1E36C9",
+        "backgroundColor": "#2747E8",
+        "fontFamily": "plus_jakarta_sans",
+        "typeScale": "default",
+        "cardStyle": "elevated",
+        "buttonStyle": "solid",
+        "buttonRadius": "8px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/electric-blue.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#0B1240",
+            "card": "#FFFFFF",
+            "field": "#F3F5FF",
+            "fieldBorder": "#6B74A8",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 10,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 14,
+            "shadow": 50
+          },
+          "fonts": {
+            "heading": "montserrat"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "auto",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "steps"
+          },
+          "success": {
+            "colour": "#1E36C9"
+          }
+        }
+      }
+    },
+    {
+      "id": "magenta-night",
+      "name": "Magenta Night",
+      "note": "A hot pink evening sky, pill fields and confetti when it is sent.",
+      "goodFor": "Parties, music events, giveaways",
+      "layout": "guided",
+      "branding": {
+        "primaryColor": "#A21C7C",
+        "backgroundColor": "#B8278F",
+        "fontFamily": "poppins",
+        "typeScale": "large",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/magenta-sky.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#3A0B2E",
+            "card": "#FFFFFF",
+            "field": "#FDF0FA",
+            "fieldBorder": "#9C5C8B",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 32,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 28,
+            "shadow": 45
+          },
+          "fonts": {
+            "heading": "outfit"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "success": {
+            "colour": "#A21C7C",
+            "confetti": true
+          }
+        }
+      }
+    },
+    {
+      "id": "confetti-party",
+      "name": "Confetti Party",
+      "note": "Confetti on cream, a handwritten-style headline and big round choices.",
+      "goodFor": "Birthdays, celebrations, RSVPs",
+      "layout": "card_stack",
+      "branding": {
+        "primaryColor": "#C2255C",
+        "backgroundColor": "#FFF8EC",
+        "fontFamily": "nunito",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/confetti.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#3B2230",
+            "card": "#FFFFFF",
+            "field": "#FFFFFF",
+            "fieldBorder": "#9A6B7E",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 16,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 22,
+            "shadow": 25
+          },
+          "fonts": {
+            "heading": "pacifico"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "success": {
+            "colour": "#C2255C",
+            "confetti": true
+          }
+        }
+      }
+    },
+    {
+      "id": "violet-chat",
+      "name": "Violet Chat",
+      "note": "Questions arrive like a chat on a violet and pink glow.",
+      "goodFor": "Feedback, quizzes, student forms",
+      "layout": "chat",
+      "branding": {
+        "primaryColor": "#6D28D9",
+        "backgroundColor": "#7C3AED",
+        "fontFamily": "quicksand",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "16px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/violet-pink.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#2A1056",
+            "card": "#FFFFFF",
+            "field": "#F6F1FF",
+            "fieldBorder": "#7F6AA8",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 18,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 24,
+            "shadow": 35
+          },
+          "fonts": {
+            "heading": "fredoka"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "dots"
+          },
+          "success": {
+            "colour": "#6D28D9"
+          }
+        }
+      }
+    },
+    {
+      "id": "rose-atelier",
+      "name": "Rose Atelier",
+      "note": "Blush paper, a classic serif, hairline fields and a thin outlined button.",
+      "goodFor": "Salons, boutiques, weddings, spas",
+      "layout": "open",
+      "branding": {
+        "primaryColor": "#8E2C55",
+        "backgroundColor": "#FDEBF0",
+        "fontFamily": "lora",
+        "typeScale": "large",
+        "cardStyle": "flat",
+        "buttonStyle": "outline",
+        "buttonRadius": "4px",
+        "formWidth": "narrow",
+        "spacing": "spacious",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/rose-quartz.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#3F1626",
+            "card": "#FFFFFF",
+            "field": "#FFFFFF",
+            "fieldBorder": "#8A5F6D",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "underline",
+            "radius": 0,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 0,
+            "shadow": 0
+          },
+          "fonts": {
+            "heading": "playfair_display"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "auto",
+            "hover": "none"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#8E2C55"
+          }
+        }
+      }
+    },
+    {
+      "id": "trail-map",
+      "name": "Trail Map",
+      "note": "Map contour lines, a side list of sections and forest-green accents.",
+      "goodFor": "Travel, outdoor clubs, field reports",
+      "layout": "sidebar",
+      "branding": {
+        "primaryColor": "#1F5C41",
+        "backgroundColor": "#E6F0E9",
+        "fontFamily": "work_sans",
+        "typeScale": "default",
+        "cardStyle": "bordered",
+        "buttonStyle": "solid",
+        "buttonRadius": "4px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/topo-lines.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#142B20",
+            "card": "#FFFFFF",
+            "field": "#F6FAF7",
+            "fieldBorder": "#5E7A6A",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 4,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 8,
+            "shadow": 10
+          },
+          "fonts": {
+            "heading": "space_mono"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#1F5C41"
+          }
+        }
+      }
+    },
+    {
+      "id": "carbon-console",
+      "name": "Carbon Console",
+      "note": "Near black with a deep lime accent, square fields and two columns.",
+      "goodFor": "Developer tools, bug reports, gaming",
+      "layout": "compact",
+      "branding": {
+        "primaryColor": "#4D7C0F",
+        "backgroundColor": "#14161B",
+        "fontFamily": "inter",
+        "typeScale": "compact",
+        "cardStyle": "bordered",
+        "buttonStyle": "solid",
+        "buttonRadius": "4px",
+        "formWidth": "wide",
+        "spacing": "compact",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "auto",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/carbon.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#ECEEF2",
+            "card": "#1C1F26",
+            "field": "#23272F",
+            "fieldBorder": "#7C8494",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 0,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 0,
+            "shadow": 0
+          },
+          "fonts": {
+            "heading": "space_mono"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "auto",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#4D7C0F"
+          }
+        }
+      }
+    },
+    {
+      "id": "dusk-gallery",
+      "name": "Dusk Gallery",
+      "note": "A half-and-half page: lavender hills on the left, the form on the right.",
+      "goodFor": "Portfolios, galleries, applications",
+      "layout": "split_feature",
+      "branding": {
+        "primaryColor": "#5B34B0",
+        "backgroundColor": "#F6F0FB",
+        "fontFamily": "source_serif_4",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "8px",
+        "formWidth": "wide",
+        "spacing": "spacious",
+        "backgroundStyle": "solid",
+        "panelTreatment": "image",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "coverImageUrl": "/form-pictures/dusk-waves.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#241447",
+            "card": "#FFFFFF",
+            "field": "#FFFFFF",
+            "fieldBorder": "#7A6C9A",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "underline",
+            "radius": 0,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 16,
+            "shadow": 20
+          },
+          "layout": {
+            "panelSide": "start",
+            "panelSplit": 50,
+            "panelText": "top"
+          },
+          "fonts": {
+            "heading": "fraunces"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "fill",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "cover": {
+            "height": 240
+          },
+          "success": {
+            "colour": "#5B34B0"
+          }
+        }
+      }
+    },
+    {
+      "id": "coral-coast",
+      "name": "Coral Coast",
+      "note": "A slim coral wave panel on the right, soft filled fields.",
+      "goodFor": "Hotels, restaurants, bookings",
+      "layout": "split_feature",
+      "branding": {
+        "primaryColor": "#B4372A",
+        "backgroundColor": "#FFF1EC",
+        "fontFamily": "manrope",
+        "typeScale": "default",
+        "cardStyle": "soft",
+        "buttonStyle": "solid",
+        "buttonRadius": "8px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "solid",
+        "panelTreatment": "image",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "coverImageUrl": "/form-pictures/coral-waves.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#3D1712",
+            "card": "#FFFFFF",
+            "field": "#FFF4F1",
+            "fieldBorder": "#996A62",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "filled",
+            "radius": 10,
+            "label": "above",
+            "choice": "tiles"
+          },
+          "card": {
+            "radius": 20,
+            "shadow": 25
+          },
+          "layout": {
+            "panelSide": "end",
+            "panelSplit": 35,
+            "panelText": "top"
+          },
+          "fonts": {
+            "heading": "dm_serif_display"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "fill",
+            "hover": "lift"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "cover": {
+            "height": 200
+          },
+          "success": {
+            "colour": "#B4372A"
+          }
+        }
+      }
+    },
+    {
+      "id": "dotted-notebook",
+      "name": "Dotted Notebook",
+      "note": "A dotted notebook page, labels beside the lines and a hand-written title.",
+      "goodFor": "Classrooms, journals, sign-up sheets",
+      "layout": "classic",
+      "branding": {
+        "primaryColor": "#1F3A8A",
+        "backgroundColor": "#F1F4FB",
+        "fontFamily": "work_sans",
+        "typeScale": "large",
+        "cardStyle": "bordered",
+        "buttonStyle": "solid",
+        "buttonRadius": "4px",
+        "formWidth": "wide",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/dots-ink.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#17224A",
+            "card": "#FFFEF8",
+            "field": "#FFFEF8",
+            "fieldBorder": "#66739C",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "underline",
+            "radius": 0,
+            "label": "start",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 4,
+            "shadow": 0
+          },
+          "layout": {
+            "maxWidth": 820,
+            "fieldGap": 28
+          },
+          "fonts": {
+            "heading": "caveat"
+          },
+          "buttons": {
+            "size": "default",
+            "width": "auto",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#1F3A8A"
+          }
+        }
+      }
+    },
+    {
+      "id": "front-page",
+      "name": "Front Page",
+      "note": "Black and signal red on grey hills, square corners like a newspaper.",
+      "goodFor": "News, petitions, public notices",
+      "layout": "classic",
+      "branding": {
+        "primaryColor": "#B91C1C",
+        "backgroundColor": "#EEF0F4",
+        "fontFamily": "merriweather",
+        "typeScale": "default",
+        "cardStyle": "flat",
+        "buttonStyle": "solid",
+        "buttonRadius": "4px",
+        "formWidth": "standard",
+        "spacing": "comfortable",
+        "backgroundStyle": "image",
+        "panelTreatment": "solid",
+        "fieldGrouping": "single",
+        "showProgress": true,
+        "backgroundImageUrl": "/form-pictures/mono-waves.jpg",
+        "theme": {
+          "v": 1,
+          "colors": {
+            "text": "#111111",
+            "card": "#FFFFFF",
+            "field": "#FFFFFF",
+            "fieldBorder": "#333333",
+            "buttonText": "#FFFFFF"
+          },
+          "fields": {
+            "style": "outlined",
+            "radius": 0,
+            "label": "above",
+            "choice": "plain"
+          },
+          "card": {
+            "radius": 0,
+            "shadow": 0
+          },
+          "layout": {
+            "maxWidth": 760,
+            "fieldGap": 20
+          },
+          "fonts": {
+            "heading": "bebas_neue"
+          },
+          "buttons": {
+            "size": "large",
+            "width": "fill",
+            "hover": "darken"
+          },
+          "progress": {
+            "style": "bar"
+          },
+          "success": {
+            "colour": "#B91C1C"
           }
         }
       }

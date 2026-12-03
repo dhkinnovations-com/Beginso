@@ -20,12 +20,16 @@ import type { FormBranding } from '@/types/form';
 const OLD = ['clean', 'corporate', 'editorial', 'playful', 'midnight', 'sunset', 'mint', 'paper', 'tech', 'calm', 'bold', 'handwritten'];
 const NEW = ['clean-corporate', 'warm-friendly', 'elegant-serif', 'bold-event', 'playful-bright', 'calm-care', 'minimal-paper', 'dark-tech', 'editorial-split', 'appetite'];
 
+// two later sets: pictures, gradients, layouts and fonts of their own
+const MORE = ['ocean-breeze', 'sunset-glow', 'neon-night', 'forest-calm', 'blueprint-grid', 'pastel-mesh', 'paper-ink', 'citrus-pop', 'mono-studio', 'dune-estate'];
+const THIRD = ['deep-ocean', 'electric-launch', 'magenta-night', 'confetti-party', 'violet-chat', 'rose-atelier', 'trail-map', 'carbon-console', 'dusk-gallery', 'coral-coast', 'dotted-notebook', 'front-page'];
+
 describe('the bundled Looks', () => {
-  it('are the twelve that already existed plus the ten new families, each once', () => {
+  it('are the twelve that already existed plus the three later sets, each once', () => {
     const ids = GALLERY_STYLES.map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(expect.arrayContaining([...OLD, ...NEW]));
-    expect(ids).toHaveLength(OLD.length + NEW.length);
+    expect(ids).toEqual(expect.arrayContaining([...OLD, ...NEW, ...MORE, ...THIRD]));
+    expect(ids).toHaveLength(OLD.length + NEW.length + MORE.length + THIRD.length);
   });
 
   // The backend's file is the one source. In this repo's CI it is not there (separate repository); on a machine with both checked out, a copy
