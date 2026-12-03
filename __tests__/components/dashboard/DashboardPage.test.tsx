@@ -10,6 +10,7 @@ vi.mock('@tanstack/react-query', () => ({
 }));
 
 // CustomDashboard reports save/reset results through the toast provider the app shell supplies.
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('@/components/ui/Toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 vi.mock('@/hooks/useAuth', () => ({
