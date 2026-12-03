@@ -21,8 +21,8 @@ const ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? '&copy; <a href="
 // does not zoom in to streets.
 const MAX_ZOOM = 11;
 
-// The location database's licence (MaxMind GeoLite) asks to be named where its results are shown: in the map's own credit corner.
-const PLACES_CREDIT = 'Places: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer">GeoLite by MaxMind</a>';
+// The services that say where an internet address is, named in the map's own credit corner.
+const PLACES_CREDIT = 'Places: <a href="https://ipwho.is" target="_blank" rel="noopener noreferrer">ipwho.is</a>, <a href="https://reallyfreegeoip.org" target="_blank" rel="noopener noreferrer">reallyfreegeoip.org</a>';
 
 type MapMode = 'pins' | 'heat';
 
@@ -263,7 +263,7 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
     <p className="bg-caption text-(--text-muted)">
       Places are approximate: they come from each person&apos;s internet connection.
       {/* Google's map has no place of ours for the credit, so it is written here. */}
-      {GOOGLE_KEY && ' Location data: GeoLite by MaxMind.'}
+      {GOOGLE_KEY && ' Location data: ipwho.is, reallyfreegeoip.org.'}
     </p>
   );
 

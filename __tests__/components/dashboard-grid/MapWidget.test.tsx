@@ -112,8 +112,8 @@ describe('MapWidget', () => {
     expect(leaflet.L.circle).not.toHaveBeenCalled();
     expect(leaflet.L.map).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 11 })); // no streets
     expect(screen.getByText(/Places are approximate/)).toBeInTheDocument();
-    expect(leaflet.mapObj.attributionControl.addAttribution).toHaveBeenCalledWith(expect.stringContaining('GeoLite by MaxMind'));
-    expect(screen.queryByText(/MaxMind/)).not.toBeInTheDocument(); // only in the map's credit corner
+    expect(leaflet.mapObj.attributionControl.addAttribution).toHaveBeenCalledWith(expect.stringContaining('ipwho.is'));
+    expect(screen.queryByText(/ipwho/)).not.toBeInTheDocument(); // only in the map's credit corner
   });
 
   it('escapes HTML in place names', async () => {
