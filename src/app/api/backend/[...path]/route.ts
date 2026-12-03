@@ -220,9 +220,13 @@ async function forward(request: NextRequest, pathParts: string[]): Promise<NextR
       return response;
     }
 
-    // Everything is fresh each time, except a picture the backend served: it is kept for an hour so a form does not fetch its cover again on every view.
-    const responseHeaders = new Headers({ 'cache-control': isUploadFile && upstream.ok ? 'public, max-age=3600' : 'no-store' });
+    // Everything is fresh each time, except an uploaded file. A logo, cover or background picture is public and its address never changes
+    // content (every upload gets a new name), so the browser keeps it for a year and does not ask again on reload. Any other uploaded file
+    // may be private: kept for an hour, in this person's browser only.
     const upstreamContentType = upstream.headers.get('content-type');
+    const isBrandPicture = path.includes('/brand/') && !!upstreamContentType?.startsWith('image/');
+    const cacheControl = !isUploadFile || !upstream.ok ? 'no-store' : isBrandPicture ? 'public, max-age=31536000, immutable' : 'private, max-age=3600';
+    const responseHeaders = new Headers({ 'cache-control': cacheControl });
     const contentDisposition = upstream.headers.get('content-disposition');
     if (upstreamContentType) responseHeaders.set('content-type', upstreamContentType);
     if (contentDisposition) responseHeaders.set('content-disposition', contentDisposition);
