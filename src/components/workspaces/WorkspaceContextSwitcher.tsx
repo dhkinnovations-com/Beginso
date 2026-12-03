@@ -19,7 +19,7 @@ export interface WorkspaceContextSwitcherProps {
 export function WorkspaceContextSwitcher({ currentLabel = 'Personal', collapsed = false }: WorkspaceContextSwitcherProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: workspaces = [] } = useQuery({
+  const { data: workspaces = [], isPending } = useQuery({
     queryKey: workspaceKeys.list(),
     queryFn: workspacesService.list,
   });
@@ -55,6 +55,7 @@ export function WorkspaceContextSwitcher({ currentLabel = 'Personal', collapsed 
       currentLabel={currentLabel}
       currentMeta={currentMeta}
       currentLogo={current?.logo}
+      logoPending={isPending && currentLabel !== 'Personal'}
       workspaces={workspaces}
       onSelect={handleSelect}
       onViewAll={() => router.push('/workspaces')}
