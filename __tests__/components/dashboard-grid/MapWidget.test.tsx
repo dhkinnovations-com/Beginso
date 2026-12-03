@@ -14,14 +14,9 @@ const leaflet = vi.hoisted(() => {
     attributionControl: { addAttribution: vi.fn() },
   };
   const markers: { opts: { radius: number }; tooltip?: string }[] = [];
-  const areas: { at: number[]; radius: number }[] = [];
   const L = {
     map: vi.fn(() => mapObj),
-    circle: vi.fn((at: number[], opts: { radius: number }) => {
-      const area = { at, radius: opts.radius, addTo: () => area };
-      areas.push(area);
-      return area;
-    }),
+    circle: vi.fn(),
     tileLayer: vi.fn(() => ({ addTo: vi.fn() })),
     circleMarker: vi.fn((_ll: number[], opts: { radius: number }) => {
       const m = { opts, tooltip: undefined as string | undefined, addTo: () => m, bindTooltip: (html: string) => { m.tooltip = html; } };
@@ -32,7 +27,7 @@ const leaflet = vi.hoisted(() => {
     latLng: vi.fn((lat: number, lng: number) => ({ toBounds: (metres: number) => ({ lat, lng, metres }) })),
     latLngBounds: vi.fn(() => ({ extend: vi.fn(), pad: (n: number) => `bounds-${n}` })),
   };
-  return { mapObj, markers, areas, L };
+  return { mapObj, markers, L };
 });
 vi.mock('leaflet', () => ({ default: leaflet.L }));
 vi.mock('leaflet/dist/leaflet.css', () => ({}));
@@ -54,7 +49,6 @@ async function loadMapWidget() {
 describe('MapWidget', () => {
   beforeEach(() => {
     leaflet.markers.length = 0;
-    leaflet.areas.length = 0;
     Object.values(leaflet.mapObj).forEach((v) => typeof v === 'function' && (v as ReturnType<typeof vi.fn>).mockClear());
     leaflet.L.map.mockClear();
     leaflet.L.tileLayer.mockClear();
@@ -106,20 +100,20 @@ describe('MapWidget', () => {
     await waitFor(() => expect(leaflet.markers).toHaveLength(2));
     expect(leaflet.markers[0].opts.radius).toBeCloseTo(10); // busiest = 4 + 6
     expect(leaflet.markers[1].opts.radius).toBeCloseTo(4 + 6 * Math.sqrt(1 / 4));
-    expect(leaflet.markers[0].tooltip).toBe('<strong>Pune, Maharashtra, India</strong><br/>4 responses<br/>Approximate: within about 20 km');
-    expect(leaflet.markers[1].tooltip).toBe('<strong>France</strong><br/>1 response<br/>Approximate: within about 20 km');
+    expect(leaflet.markers[0].tooltip).toBe('<strong>Pune, Maharashtra, India</strong><br/>4 responses<br/>Approximate location');
+    expect(leaflet.markers[1].tooltip).toBe('<strong>France</strong><br/>1 response<br/>Approximate location');
     expect(leaflet.mapObj.fitBounds).toHaveBeenCalledWith('bounds-0.3', { maxZoom: 9 });
   });
 
-  it('draws each place as an approximate area, never narrower than 20 km, and says so', async () => {
+  it('draws no area around a place, only the pin, and says it is approximate', async () => {
     const MapWidget = await loadMapWidget();
-    render(<MapWidget metric={metric({ points: [point({ accuracyKm: 5 }), point({ lat: 48, lng: 2, accuracyKm: 200 }), point({ lat: 1, lng: 1, accuracyKm: null })] })} />);
-    await waitFor(() => expect(leaflet.areas).toHaveLength(3));
-    expect(leaflet.areas.map((a) => a.radius)).toEqual([20_000, 200_000, 20_000]);
+    render(<MapWidget metric={metric({ points: [point({ accuracyKm: 200 })] })} />);
+    await waitFor(() => expect(leaflet.markers).toHaveLength(1));
+    expect(leaflet.L.circle).not.toHaveBeenCalled();
     expect(leaflet.L.map).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 11 })); // no streets
     expect(screen.getByText(/Places are approximate/)).toBeInTheDocument();
-    expect(leaflet.mapObj.attributionControl.addAttribution).toHaveBeenCalledWith(expect.stringContaining('GeoLite by MaxMind'));
-    expect(screen.queryByText(/MaxMind/)).not.toBeInTheDocument(); // only in the map's credit corner
+    expect(leaflet.mapObj.attributionControl.addAttribution).toHaveBeenCalledWith(expect.stringContaining('ipwho.is'));
+    expect(screen.queryByText(/ipwho/)).not.toBeInTheDocument(); // only in the map's credit corner
   });
 
   it('escapes HTML in place names', async () => {
