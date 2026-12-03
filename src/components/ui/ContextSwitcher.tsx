@@ -33,12 +33,17 @@ export interface ContextSwitcherProps {
   onViewAll?: () => void;
   /** Logo of the current workspace, shown in place of the icon. */
   currentLogo?: string | null;
+  /** The current workspace's logo is not known yet: hold its place, rather than show the BeginSo mark and then swap it for the logo. */
+  logoPending?: boolean;
   className?: string;
   collapsed?: boolean;
 }
 
 // The icon slot: the workspace's own logo when it has one, otherwise the BeginSo mark (workspace) or the person glyph (Personal).
-function ContextAvatar({ logo, Icon, size }: { logo?: string | null; Icon: typeof User; size: "sm" | "lg" }) {
+function ContextAvatar({ logo, Icon, size, pending }: { logo?: string | null; Icon: typeof User; size: "sm" | "lg"; pending?: boolean }) {
+  if (pending) {
+    return <span aria-hidden="true" data-testid="logo-pending" className={bx("shrink-0 animate-pulse rounded-md bg-(--bg-sunken)", size === "lg" ? "size-10" : "size-6")} />;
+  }
   // Every mark is ONE shape: a logo alone, the BeginSo mark alone, the person glyph alone, with no tile, border or background of its own (the trigger button and the list row are the only boxes).
   if (logo) {
     return <LogoImage key={logo} src={logo} size={size === "lg" ? 40 : 24} />;
@@ -70,6 +75,7 @@ export function ContextSwitcher({
   onSelect,
   onViewAll,
   currentLogo,
+  logoPending,
   className,
   collapsed = false,
 }: ContextSwitcherProps) {
@@ -123,7 +129,7 @@ export function ContextSwitcher({
   if (collapsed) {
     const compactContent = (
       <span className="flex items-center justify-center w-full h-full" title={triggerLabel}>
-        <ContextAvatar logo={currentLogo} Icon={Icon} size="lg" />
+        <ContextAvatar logo={currentLogo} Icon={Icon} size="lg" pending={logoPending} />
       </span>
     );
     const compactTriggerClassName = bx(
@@ -159,7 +165,7 @@ export function ContextSwitcher({
   const triggerContent = (
     <span className="flex items-center justify-between w-full min-w-0 gap-2">
       <span className="flex items-center min-w-0 gap-3">
-        <ContextAvatar logo={currentLogo} Icon={Icon} size="lg" />
+        <ContextAvatar logo={currentLogo} Icon={Icon} size="lg" pending={logoPending} />
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate font-semibold text-(--text-primary) bg-body-sm">{currentLabel}</span>
           {currentMeta && <span className="truncate bg-caption font-normal text-(--text-muted)">{currentMeta}</span>}

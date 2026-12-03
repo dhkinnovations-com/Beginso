@@ -70,7 +70,7 @@ describe('FormLevelHeader', () => {
     expect(await screen.findByText('Survey')).toBeInTheDocument();
     expect(screen.getByText('Published')).toBeInTheDocument();
     expect(screen.getByText(/Created on 01 Oct 2026/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Preview/ })).toHaveAttribute('href', '/forms/f1/preview');
+    expect(screen.getByRole('link', { name: /Preview/ })).toHaveAttribute('href', '/forms/f1/preview?from=overview');
     expect(screen.getByRole('link', { name: /Edit form/ })).toHaveAttribute('href', '/forms/f1/edit');
     expect(screen.getByRole('button', { name: /^Share$/ })).toBeInTheDocument();
   });

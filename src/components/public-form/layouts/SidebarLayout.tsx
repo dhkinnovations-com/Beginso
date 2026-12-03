@@ -5,17 +5,19 @@ import { BrandMark, hasBrandMark, logoPx } from '../BrandMark';
 import { Backdrop, cardClass, widthClass, type LayoutFrameProps } from './shared';
 
 // Sidebar: a narrow rail down the left listing every page of the form by name (done, now, still to come) and the form beside it. Below 768 the rail
-// becomes one line ("Step 2 of 4 · Your details") above the form. A one-page form has no steps to list, so its rail only carries the logo.
+// becomes one line ("Step 2 of 4 · Your details") above the form. A one-page form has no steps to list, so it has no rail.
+// The logo sits beside the title on the header; the rail carries it only when the header is hidden (embed ?cover=0), so it is never shown twice.
 export function SidebarLayout({ branding, title, previewMode, stepNames, currentPage, children, hideCover, hideProgress }: LayoutFrameProps) {
   const steps = stepNames.map((label, i) => ({ label: label || `Step ${i + 1}` }));
   const listed = !hideProgress && steps.length > 1;
-  const showRail = listed || hasBrandMark(branding);
+  const railMark = !!hideCover && hasBrandMark(branding);
+  const showRail = listed || railMark;
   return (
     <Backdrop branding={branding} previewMode={previewMode}>
       <div className={cardClass(branding, `${widthClass('sidebar', branding)} ${showRail ? 'md:grid md:grid-cols-[15rem_minmax(0,1fr)]' : ''}`)}>
         {showRail && (
           <nav aria-label="Form steps" className="hidden flex-col gap-8 border-r border-(--border-default) bg-(--bg-subtle) p-6 md:flex">
-            {hasBrandMark(branding) && <BrandMark branding={branding} size={Math.min(logoPx(branding), 48)} className="object-contain" />}
+            {railMark && <BrandMark branding={branding} size={Math.min(logoPx(branding), 48)} className="object-contain" />}
             {listed && (
               <ol className="flex flex-col gap-4">
                 {steps.map((s, i) => {

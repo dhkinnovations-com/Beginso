@@ -17,14 +17,12 @@ import type { LocationMetric } from './types';
 const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-// A place comes from an internet address, which says roughly where someone is and never their street: it is drawn as an area, at
-// least this wide (the database's own estimate is often smaller than its real error), and the map does not zoom in to streets.
-const MIN_RADIUS_KM = 20;
-const MAX_ZOOM = 11;
-const radiusKm = (p: LocationMetric['points'][number]) => Math.max(p.accuracyKm ?? 0, MIN_RADIUS_KM);
+// A person may zoom right in to street level (the tiles go to 18). A place still comes from an internet address, which says roughly which
+// town someone is in and never their street: the map's note and each pin's tooltip say it is approximate. The first view stays zoomed out.
+const MAX_ZOOM = 18;
 
-// The location database's licence (MaxMind GeoLite) asks to be named where its results are shown: in the map's own credit corner.
-const PLACES_CREDIT = 'Places: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer">GeoLite by MaxMind</a>';
+// The service that says where an internet address is, named in the map's own credit corner.
+const PLACES_CREDIT = 'Places: <a href="https://ipwho.is" target="_blank" rel="noopener noreferrer">ipwho.is</a>';
 
 type MapMode = 'pins' | 'heat';
 
@@ -68,23 +66,16 @@ function LeafletCanvas({ metric, height, fitKey, mode }: { metric: LocationMetri
         else m.setView([20, 0], 2);
       } else {
         const color = getComputedStyle(el.current).getPropertyValue('--action-primary').trim() || '#1D4ED8';
-        // The areas go first, under every pin.
-        metric.points.forEach((p) => L.circle([p.lat, p.lng], { radius: radiusKm(p) * 1000, color, weight: 1, dashArray: '4 4', fillColor: color, fillOpacity: 0.1, interactive: false }).addTo(m));
         const markers = metric.points.map((p) => {
           const intensity = Math.sqrt(p.count / max);
           // Area-proportional bubbles: the busiest place is 20px across, a single response 8px.
           const radius = 4 + 6 * intensity;
           const marker = L.circleMarker([p.lat, p.lng], { radius, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.78 }).addTo(m);
-          marker.bindTooltip(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}<br/>Approximate: within about ${radiusKm(p)} km`, { direction: 'top', offset: [0, -radius] });
+          marker.bindTooltip(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}<br/>Approximate location`, { direction: 'top', offset: [0, -radius] });
           return marker;
         });
-        if (markers.length > 0) {
-          // Measured from the points: a circle only knows its own size once the map has a view, and asking it before then throws
-          // (which left the whole map blank).
-          const reach = L.latLngBounds([]);
-          for (const p of metric.points) reach.extend(L.latLng(p.lat, p.lng).toBounds(radiusKm(p) * 2000));
-          m.fitBounds(reach.pad(0.3), { maxZoom: 9 });
-        } else m.setView([20, 0], 2);
+        if (markers.length > 0) m.fitBounds(L.latLngBounds(metric.points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.3), { maxZoom: 9 });
+        else m.setView([20, 0], 2);
       }
 
       // Zoom with the wheel only while the pointer is on the map and Ctrl/Cmd is held, so scrolling the dashboard past it never gets stuck.
@@ -165,7 +156,6 @@ function GoogleCanvas({ metric, height, onFail, mode }: { metric: LocationMetric
           const icon = mode === 'heat'
             ? { path: g.SymbolPath.CIRCLE, scale, fillColor: heatColor(intensity), fillOpacity: 0.32, strokeWeight: 0 }
             : { path: g.SymbolPath.CIRCLE, scale, fillColor: color, fillOpacity: 0.78, strokeColor: '#fff', strokeWeight: 2 };
-          if (mode === 'pins') new g.Circle({ map, center: { lat: p.lat, lng: p.lng }, radius: radiusKm(p) * 1000, strokeColor: color, strokeWeight: 1, fillColor: color, fillOpacity: 0.1, clickable: false });
           const marker = new g.Marker({ map, position: { lat: p.lat, lng: p.lng }, icon, title: `${placeName(p)}: ${p.count} (approximate)` });
           marker.addListener('mouseover', () => {
             info.setContent(`<strong>${escapeHtml(placeName(p))}</strong><br/>${p.count} response${p.count === 1 ? '' : 's'}`);
@@ -273,7 +263,7 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
     <p className="bg-caption text-(--text-muted)">
       Places are approximate: they come from each person&apos;s internet connection.
       {/* Google's map has no place of ours for the credit, so it is written here. */}
-      {GOOGLE_KEY && ' Location data: GeoLite by MaxMind.'}
+      {GOOGLE_KEY && ' Location data: ipwho.is.'}
     </p>
   );
 

@@ -199,7 +199,7 @@ export type ChoiceStyle = 'plain' | 'tiles';
  */
 export interface FormTheme {
   v: 1;
-  colors?: { text?: string; heading?: string; card?: string; field?: string; fieldBorder?: string; buttonText?: string };
+  colors?: { text?: string; heading?: string; card?: string; field?: string; fieldBorder?: string; buttonText?: string; /** Steps layout: the background of the strip that holds the step list. */ stepBar?: string };
   fields?: { style?: FieldStyle; radius?: number; label?: LabelPosition; choice?: ChoiceStyle };
   card?: { radius?: number; shadow?: number };
   layout?: { maxWidth?: number; fieldGap?: number; /** Split Feature: which side the picture panel is on (start = the left in left-to-right languages). */ panelSide?: 'start' | 'end'; /** Split Feature: how much of the card the picture panel takes, 20 to 80 (percent). */ panelSplit?: number; /** Split Feature: where the title sits on the picture panel (the bottom when unset). */ panelText?: 'top' | 'bottom' };
