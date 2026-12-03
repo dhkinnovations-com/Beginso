@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext } from '@playwright/test';
 
 /**
- * The map of where responses come from, with the real map library (the unit tests stand one in): it draws its tiles, a pin and an
- * approximate area for each place, and raises no error. The backend and the map tiles are faked in the browser.
+ * The map of where responses come from, with the real map library (the unit tests stand one in): it draws its tiles and one pin for
+ * each place, and raises no error. The backend and the map tiles are faked in the browser.
  */
 const BLANK_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const place = (city: string, lat: number, lng: number, count: number) => ({ country: 'India', region: 'MH', city, lat, lng, count, accuracyKm: 5 });
@@ -30,7 +30,7 @@ for (const [name, locations] of [
   ['one place', [place('Mumbai', 18.99, 72.83, 2)]],
   ['two places', [place('Mumbai', 18.99, 72.83, 12), place('Delhi', 28.6, 77.2, 8)]],
 ] as const) {
-  test(`the response map draws ${name}, each with its approximate area`, async ({ page, context }) => {
+  test(`the response map draws ${name}, each with one pin`, async ({ page, context }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await install(context, [...locations]);
@@ -39,19 +39,14 @@ for (const [name, locations] of [
     const map = page.getByRole('application', { name: 'Map of where responses came from' });
     await map.scrollIntoViewIfNeeded({ timeout: 60000 });
     await expect(map.locator('img.leaflet-tile').first()).toBeAttached();
-    await expect(map.locator('.leaflet-overlay-pane path')).toHaveCount(locations.length * 2); // an area and a pin
+    await expect(map.locator('.leaflet-overlay-pane path')).toHaveCount(locations.length); // a pin, no area circle
     await expect(map.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap');
-    await expect(map.locator('.leaflet-control-attribution')).toContainText('GeoLite by MaxMind');
+    await expect(map.locator('.leaflet-control-attribution')).toContainText('ipwho.is');
 
-    // with one place the map is close enough for the area to show around its pin (places far apart are seen from further away)
-    if (locations.length === 1) {
-      const widths = await map.locator('.leaflet-overlay-pane path').evaluateAll((paths) => paths.map((p) => p.getBoundingClientRect().width));
-      expect(Math.max(...widths)).toBeGreaterThan(60);
-    }
     expect(errors).toEqual([]);
 
     await page.getByRole('button', { name: 'View map full screen' }).click();
-    await expect(page.getByRole('dialog').locator('.leaflet-overlay-pane path')).toHaveCount(locations.length * 2);
+    await expect(page.getByRole('dialog').locator('.leaflet-overlay-pane path')).toHaveCount(locations.length);
     expect(errors).toEqual([]);
   });
 }
