@@ -17,8 +17,8 @@ export type SetTheme = <G extends ThemeGroup>(group: G, patch: Partial<NonNullab
 
 const HEX = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 // What each colour is when the owner has not chosen one (the starting value of the picker and the colour the readability checks use).
-const DEFAULT = { text: '#041347', heading: '#041347', card: '#FFFFFF', field: '#FFFFFF', fieldBorder: '#DDE1EA', buttonText: '#FFFFFF', page: '#F7F8FB', brand: '#1D4ED8' } as const;
-type ColourKey = 'text' | 'heading' | 'card' | 'field' | 'fieldBorder' | 'buttonText';
+const DEFAULT = { text: '#041347', heading: '#041347', card: '#FFFFFF', field: '#FFFFFF', fieldBorder: '#DDE1EA', buttonText: '#FFFFFF', stepBar: '#F7F8FB', page: '#F7F8FB', brand: '#1D4ED8' } as const;
+type ColourKey = 'text' | 'heading' | 'card' | 'field' | 'fieldBorder' | 'buttonText' | 'stepBar';
 const COLOURS: { key: ColourKey; label: string }[] = [
   { key: 'text', label: 'Text' },
   { key: 'heading', label: 'Headings' },
@@ -26,6 +26,7 @@ const COLOURS: { key: ColourKey; label: string }[] = [
   { key: 'field', label: 'Fields' },
   { key: 'fieldBorder', label: 'Field border' },
   { key: 'buttonText', label: 'Button text' },
+  { key: 'stepBar', label: 'Step bar' }, // only the Steps layout has one
 ];
 
 export function GroupTitle({ children, hint }: { children: ReactNode; hint?: string }) {
@@ -230,14 +231,14 @@ function Readability({ branding, setTheme, onBrand }: { branding: FormBranding; 
 }
 
 /** Text, headings, card, fields, field border and button text as six boxes, then the readability of the pairs. */
-export function FormColours({ branding, setTheme, onBrand, hideCard = false }: { branding: FormBranding; setTheme: SetTheme; onBrand: (colour: string) => void; hideCard?: boolean }) {
+export function FormColours({ branding, setTheme, onBrand, hideCard = false, stepBar = false }: { branding: FormBranding; setTheme: SetTheme; onBrand: (colour: string) => void; hideCard?: boolean; stepBar?: boolean }) {
   const colours = branding.theme?.colors ?? {};
   const any = COLOURS.some((c) => colours[c.key]);
   return (
     <div className="flex flex-col gap-3">
       <GroupTitle hint="Tap a box to choose a colour. A box left as Default follows the look you picked.">Form colours</GroupTitle>
       <div className="grid grid-cols-2 gap-2">
-        {COLOURS.filter((c) => !(hideCard && c.key === 'card')).map((c) => (
+        {COLOURS.filter((c) => !(hideCard && c.key === 'card') && (stepBar || c.key !== 'stepBar')).map((c) => (
           <ColourRow key={c.key} label={c.label} value={colours[c.key]} fallback={DEFAULT[c.key]} onPick={(v) => setTheme('colors', { [c.key]: v })} onReset={() => setTheme('colors', { [c.key]: undefined })} />
         ))}
       </div>
