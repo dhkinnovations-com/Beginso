@@ -12,13 +12,14 @@ const SIZE = { sm: 'size-8 rounded', md: 'size-11 rounded-md' } as const;
  * the sidebar, so a workspace is recognisable by its picture wherever it is listed.
  */
 export function WorkspaceLogo({ logo, size = 'md', className }: { logo?: string | null; size?: keyof typeof SIZE; className?: string }) {
-  const [failed, setFailed] = useState(false);
+  // Remembers WHICH picture failed, so a changed logo is tried again instead of staying on the BeginSo mark.
+  const [failedSrc, setFailedSrc] = useState<string>();
   // an uploaded logo is asked for through this site (/api/backend), like the sidebar switcher does; the raw address is blocked by the page's image policy
   const src = uploadSrc(logo);
-  if (src && !failed) {
+  if (src && failedSrc !== src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- uploaded workspace logo, served by the backend
-      <img src={src} alt="" aria-hidden="true" onError={() => setFailed(true)} className={bx('shrink-0 object-contain', SIZE[size], className)} />
+      <img src={src} alt="" aria-hidden="true" onError={() => setFailedSrc(src)} className={bx('shrink-0 object-contain', SIZE[size], className)} />
     );
   }
   return (

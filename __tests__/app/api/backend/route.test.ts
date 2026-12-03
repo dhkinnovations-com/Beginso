@@ -181,10 +181,17 @@ describe('BFF proxy: uploaded pictures', () => {
     const res = await GET(req, { params: Promise.resolve({ path }) });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('image/jpeg');
-    expect(res.headers.get('cache-control')).toBe('public, max-age=3600');
+    expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
     const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(String(url)).toBe('https://backend.example/api/upload/file/u1/f1/brand/brand_banner/cover.jpg');
     expect((init.headers as Headers).has('authorization')).toBe(false);
+  });
+
+  it('keeps a file that is not a brand picture in this browser only, never in a shared cache', async () => {
+    const other = ['api', 'upload', 'file', 'u1', 'f1', 'responses', 'r1', 'id.jpg'];
+    const req = new NextRequest(`http://localhost:3000/api/backend/${other.join('/')}`);
+    const res = await GET(req, { params: Promise.resolve({ path: other }) });
+    expect(res.headers.get('cache-control')).toBe('private, max-age=3600');
   });
 
   it('is public only for GET of a file: the upload itself, and everything else, still needs a session', async () => {

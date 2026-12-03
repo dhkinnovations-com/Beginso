@@ -24,6 +24,13 @@ describe('WorkspaceLogo', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', '/favicon.svg?v=2');
   });
 
+  it('tries a changed logo again after the earlier one failed', () => {
+    const { container, rerender } = render(<WorkspaceLogo logo="https://cdn.example.com/missing.png" />);
+    fireEvent.error(container.querySelector('img')!);
+    rerender(<WorkspaceLogo logo="https://cdn.example.com/new.png" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/new.png');
+  });
+
   it('is decorative and comes in two sizes', () => {
     const md = render(<WorkspaceLogo logo={null} />);
     expect(md.container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
