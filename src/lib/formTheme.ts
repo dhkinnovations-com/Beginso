@@ -218,7 +218,7 @@ const THEME_NUMBERS = {
   background: { angle: [0, 360], darken: [0, 80], blur: [0, 20] },
   cover: { height: [120, 480] },
 } as const;
-const THEME_COLOURS = ['text', 'heading', 'card', 'field', 'fieldBorder', 'buttonText'] as const;
+const THEME_COLOURS = ['text', 'heading', 'card', 'field', 'fieldBorder', 'buttonText', 'stepBar'] as const;
 
 /**
  * The theme with only what is safe to draw: version 1, hex colours, known options, whole numbers in range. Everything else is dropped. This runs

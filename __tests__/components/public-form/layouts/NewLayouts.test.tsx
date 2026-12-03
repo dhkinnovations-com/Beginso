@@ -233,13 +233,23 @@ describe('Sidebar', () => {
     expect(screen.getByText('BODY')).toBeInTheDocument();
   });
 
-  it('keeps the logo in the rail of a one-page form, and hides the list with ?progress=0', () => {
-    render(
-      <SidebarLayout {...base('sidebar', { stepNames: ['Only'], branding: { primaryColor: '#112233', logoUrl: 'https://x.test/l.png' } })}>
+  it('shows the logo once, on the header, and not again in the rail', () => {
+    const { container } = render(
+      <SidebarLayout {...base('sidebar', { branding: { primaryColor: '#112233', logoUrl: 'https://x.test/l.png' } })}>
         <p>BODY</p>
       </SidebarLayout>,
     );
-    expect(screen.getByRole('navigation', { name: 'Form steps' })).toBeInTheDocument();
+    expect(container.querySelectorAll('img[src="https://x.test/l.png"]')).toHaveLength(1);
+    expect(screen.getByRole('navigation', { name: 'Form steps' }).querySelector('img')).toBeNull();
+  });
+
+  it('puts the logo in the rail only when the header is hidden (?cover=0)', () => {
+    render(
+      <SidebarLayout {...base('sidebar', { stepNames: ['Only'], hideCover: true, branding: { primaryColor: '#112233', logoUrl: 'https://x.test/l.png' } })}>
+        <p>BODY</p>
+      </SidebarLayout>,
+    );
+    expect(screen.getByRole('navigation', { name: 'Form steps' }).querySelector('img')).not.toBeNull();
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
   });
 

@@ -368,7 +368,7 @@ export function BrandingStudio({ formId, branding, layout, fieldCount, isPublic,
       <>
         <BrandColour value={brand} onPick={(color) => set({ primaryColor: color })} />
         {/* Split Feature has a card surface of its own, so the card colour still applies there. */}
-        <FormColours branding={branding} setTheme={setTheme} onBrand={(primaryColor) => set({ primaryColor })} hideCard={!supports.card && layout !== 'split_feature'} />
+        <FormColours branding={branding} setTheme={setTheme} onBrand={(primaryColor) => set({ primaryColor })} hideCard={!supports.card && layout !== 'split_feature'} stepBar={layout === 'steps'} />
         <NotInLayout layout={layout} missing={[!supports.card && layout !== 'split_feature' && 'a card colour']} />
       </>
     ),
