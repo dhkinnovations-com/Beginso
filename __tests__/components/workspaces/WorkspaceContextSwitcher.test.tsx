@@ -41,6 +41,19 @@ describe('WorkspaceContextSwitcher', () => {
     expect(screen.getByRole('menuitem', { name: /Acme Inc/ })).toBeInTheDocument();
   });
 
+  it('holds the logo place while the list loads, never showing the BeginSo mark before the real logo', async () => {
+    let finish!: (list: unknown) => void;
+    mockList.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const { container } = renderSwitcher({ currentLabel: 'Acme Inc' });
+
+    expect(screen.getByTestId('logo-pending')).toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+
+    finish([{ id: 'w1', name: 'Acme Inc', slug: 'acme', role: 'owner', logo: 'https://cdn.example.com/l.png' }]);
+    await waitFor(() => expect(screen.queryByTestId('logo-pending')).not.toBeInTheDocument());
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/l.png');
+  });
+
   it('navigates to /dashboard when Personal is chosen', async () => {
     mockList.mockResolvedValue([]);
     const user = userEvent.setup();
