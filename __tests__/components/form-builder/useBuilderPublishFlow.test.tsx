@@ -104,6 +104,14 @@ describe('handlePreview', () => {
     expect(updateForm).not.toHaveBeenCalled();
   });
 
+  it('carries the builder tab along, so closing the preview returns to it', async () => {
+    window.history.replaceState(null, '', '/forms/f1/edit?tab=branding');
+    const { result } = setup();
+    await act(() => result.current.handlePreview());
+    expect(push).toHaveBeenCalledWith('/forms/f1/preview?tab=branding');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('does not save when dirty: the preview draws the changes from the browser', async () => {
     useBuilderStore.setState({ dirty: true });
     const { result } = setup();

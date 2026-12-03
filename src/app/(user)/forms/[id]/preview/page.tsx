@@ -36,6 +36,9 @@ export default function FormPreviewPage() {
   const formOnly = embed || bare;
   // The default mode's frame: see-through, because the page around it draws the form's background.
   const seeThrough = embed && searchParams.get('bg') === '0';
+  // Closing the preview goes back to where it was opened: the form's overview, or the builder tab it came from.
+  const tab = searchParams.get('tab');
+  const backHref = searchParams.get('from') === 'overview' ? `/forms/${id}/overview` : `/forms/${id}/edit${tab ? `?tab=${encodeURIComponent(tab)}` : ''}`;
   const layoutOverride = searchParams.get('layout') ?? undefined;
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   // The Branding tab streams its unsaved branding + layout in over postMessage (same-origin only), so its preview is the
@@ -104,7 +107,7 @@ export default function FormPreviewPage() {
       <FormThemeScope>
         <FormPageWash branding={schema?.branding} layout={schema?.settings.layout} className="fixed inset-0 z-50">
           <PreviewFrame formId={id} device={device} title="Form preview" />
-          <PreviewBar device={device} onDeviceChange={setDevice} backHref={`/forms/${id}/edit`} unsaved={unsaved} />
+          <PreviewBar device={device} onDeviceChange={setDevice} backHref={backHref} unsaved={unsaved} />
         </FormPageWash>
       </FormThemeScope>
     );

@@ -52,8 +52,8 @@ export function PreviewBar({ device, onDeviceChange, backHref, unsaved = false }
         </div>
         <Link
           href={backHref}
-          aria-label="Back to editor"
-          title="Back to editor"
+          aria-label="Close preview"
+          title="Close preview"
           className="flex size-11 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--surface-hover) hover:text-(--text-primary) md:size-9"
         >
           <X size={18} aria-hidden="true" />
