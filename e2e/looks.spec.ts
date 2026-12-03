@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import bundled from '../src/data/formLooks.json';
 
 /**
  * Looks, in a real browser: open the Looks box, use a ready-made look, see the layout and the live form change, and undo it.
@@ -20,7 +21,7 @@ test('a ready-made look changes the layout and the live form, and Undo puts them
 
   await page.getByRole('button', { name: /Looks/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Looks' });
-  await expect(dialog.getByRole('listitem')).toHaveCount(18); // 22 Looks in the file, 4 of them retired (hidden)
+  await expect(dialog.getByRole('listitem')).toHaveCount(bundled.looks.filter((l) => !('retired' in l && l.retired)).length); // every Look but the retired ones
   await dialog.getByRole('button', { name: 'Use the Midnight look' }).click();
   await expect(dialog).toHaveCount(0);
 

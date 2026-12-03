@@ -106,7 +106,7 @@ test.describe('builder: saving by hand (the default)', () => {
     await expect(page.frameLocator('iframe[title="Form preview"]').getByText('Seen only in preview')).toBeVisible({ timeout: 30000 });
     expect(backend.saves).toEqual([]);
 
-    await page.getByRole('link', { name: 'Back to editor' }).click();
+    await page.getByRole('link', { name: 'Close preview' }).click();
     await expect(page.getByText('Seen only in preview').first()).toBeVisible({ timeout: 30000 });
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
     expect(backend.saves).toEqual([]);
