@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Tabs } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/Toast';
-import { brandButtonStyle, brandCardClass, brandLookProps, brandTypeStyle, brandWashStyle, effectiveTheme } from '@/lib/formTheme';
+import { brandButtonStyle, brandCardClass, brandLookProps, brandPanelStyle, brandTypeStyle, brandWashStyle, effectiveTheme } from '@/lib/formTheme';
 import { snapshotStyle, visibleLooks, type FormStyle } from '@/lib/formStyles';
 import { useFormLooks } from '@/hooks/useFormLooks';
 import { formStylesService } from '@/services/formStyles';
 import { bx } from '@/lib/utils';
+import { uploadSrc } from '@/lib/uploadSrc';
 import type { FormBranding, LayoutPreset } from '@/types/form';
 
 // "Looks": a gallery of ready-made looks, and the person's own saved styles ("Save my style"). A look is a layout plus the branding that is about looks.
@@ -31,15 +32,34 @@ export function LookPreview({ look }: { look: Look }) {
   const b = look.branding as FormBranding;
   const theme = effectiveTheme(look.layout, b.theme);
   const { className, style, ...attrs } = brandLookProps({ theme, primaryColor: b.primaryColor });
+  // Split Feature: the picture (or colour) panel beside the form, on the same side and at the same share as the real layout.
+  const split = look.layout === 'split_feature';
+  const fields = (
+    <>
+      <p className="form-heading text-sm font-bold leading-tight text-(--form-heading)">Your form</p>
+      <span className="form-field-input block h-4 w-full rounded-(--form-field-radius) border border-(--form-field-border) bg-(--form-field-bg)" />
+      <span className="form-field-input block h-4 w-3/4 rounded-(--form-field-radius) border border-(--form-field-border) bg-(--form-field-bg)" />
+      <span className="block h-4 w-full" style={brandButtonStyle(b)} />
+    </>
+  );
   return (
     <div aria-hidden="true" data-theme="light" className="bg-form-type relative flex h-32 items-center justify-center overflow-hidden rounded-lg border border-(--border-default)" style={{ ...brandTypeStyle(b), ...brandWashStyle(b), backgroundAttachment: 'scroll' }}>
       <div {...attrs} className={bx(className, 'flex w-full justify-center px-4')} style={style}>
-        <div className={bx(brandCardClass(b), 'flex w-full max-w-44 flex-col gap-1.5 p-2.5')}>
-          <p className="form-heading text-sm font-bold leading-tight text-(--form-heading)">Your form</p>
-          <span className="form-field-input block h-4 w-full rounded-(--form-field-radius) border border-(--form-field-border) bg-(--form-field-bg)" />
-          <span className="form-field-input block h-4 w-3/4 rounded-(--form-field-radius) border border-(--form-field-border) bg-(--form-field-bg)" />
-          <span className="block h-4 w-full" style={brandButtonStyle(b)} />
-        </div>
+        {split ? (
+          <div className="form-card flex h-26 w-full max-w-60 overflow-hidden rounded-lg bg-(--surface-card) shadow-md">
+            <span
+              data-testid="look-panel"
+              className={bx('relative shrink-0', theme?.layout?.panelSide === 'end' && 'order-last')}
+              style={{ ...brandPanelStyle(b), width: `${theme?.layout?.panelSplit ?? 40}%` }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- the same pictures the form itself draws with a plain img */}
+              {b.coverImageUrl && <img src={uploadSrc(b.coverImageUrl)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 px-2.5">{fields}</div>
+          </div>
+        ) : (
+          <div className={bx(brandCardClass(b), 'flex w-full max-w-44 flex-col gap-1.5 p-2.5')}>{fields}</div>
+        )}
       </div>
     </div>
   );
@@ -209,7 +229,8 @@ export interface LooksDialogProps {
 
 export function LooksDialog({ isOpen, onClose, layout, branding, scope, onApply }: LooksDialogProps) {
   const [tab, setTab] = useState('ready');
-  const looks = visibleLooks(useFormLooks());
+  // newest first: the file adds new Looks at its end, where nobody scrolls to
+  const looks = visibleLooks(useFormLooks()).reverse();
   const tabs = scope ? TABS : TABS.slice(0, 1);
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Looks" description="Give the form a whole new look in one click. Your fields and answers stay as they are, and you can undo it." size="xl">

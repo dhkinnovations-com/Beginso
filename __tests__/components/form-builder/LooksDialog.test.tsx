@@ -48,6 +48,20 @@ describe('Ready-made', () => {
     expect(onApply.mock.calls[0][1]).toBe('Midnight');
   });
 
+  it('lists the newest looks first', () => {
+    draw();
+    const newest = visibleLooks(GALLERY_STYLES).at(-1)!;
+    expect(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: `Use the ${newest.name} look` })).toBeInTheDocument();
+  });
+
+  it('draws a split look with its picture panel on the side and at the share the look says', () => {
+    const { getByTestId } = render(<LookPreview look={GALLERY_STYLES.find((g) => g.id === 'coral-coast')!} />);
+    const panel = getByTestId('look-panel');
+    expect(panel).toHaveClass('order-last');
+    expect(panel.style.width).toBe('35%');
+    expect(panel.querySelector('img')?.getAttribute('src')).toContain('coral-waves');
+  });
+
   it('has no "My styles" tab when there is nowhere to keep them', () => {
     draw({ scope: undefined });
     expect(screen.queryByRole('tab', { name: 'My styles' })).not.toBeInTheDocument();
