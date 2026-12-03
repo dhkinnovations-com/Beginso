@@ -69,15 +69,15 @@ export function PhotoCredits({ branding }: { branding: PublicFormBranding }) {
   const credits = creditsToShow(branding);
   if (credits.length === 0) return null;
   return (
-    <p className="flex flex-wrap justify-center gap-x-3 gap-y-2 px-4 pb-2 md:pb-12">
+    <p className="flex flex-wrap justify-start gap-x-3 px-3 pb-2 text-[11px] leading-4 text-white text-shadow-[0_1px_3px_rgb(0_0_0/0.8)]">
       {credits.map((c) => (
-        <span key={c.url} className="rounded-full bg-(--surface-card) px-5 py-2 text-center bg-body-sm text-(--text-secondary) shadow-(--shadow-sm)">
+        <span key={c.url}>
           Photo by{' '}
-          <a href={c.url} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2 hover:text-(--text-primary)">
+          <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
             {c.name}
           </a>{' '}
           on{' '}
-          <a href={UNSPLASH_HOME} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2 hover:text-(--text-primary)">
+          <a href={UNSPLASH_HOME} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
             Unsplash
           </a>
         </span>
