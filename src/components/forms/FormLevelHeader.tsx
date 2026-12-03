@@ -119,7 +119,7 @@ export function FormLevelHeader() {
         meta={form && (created || updated) ? <>{created && <>Created on {created}</>}{created && updated && ' · '}{updated && <>Last updated {updated}</>}</> : undefined}
         actions={
           <>
-            <ButtonLink variant="secondary" href={`/forms/${formId}/preview`}>
+            <ButtonLink variant="secondary" href={`/forms/${formId}/preview?from=overview`}>
               Preview
               <ExternalLink size={14} aria-hidden="true" className="ml-1.5" />
             </ButtonLink>

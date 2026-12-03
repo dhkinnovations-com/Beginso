@@ -7,7 +7,7 @@ describe('PreviewBar', () => {
   it('offers the three devices as icons and the way back, and says it is a preview', async () => {
     const onDeviceChange = vi.fn();
     render(<PreviewBar device="desktop" onDeviceChange={onDeviceChange} backHref="/forms/abc/edit" />);
-    const close = screen.getByRole('link', { name: 'Back to editor' });
+    const close = screen.getByRole('link', { name: 'Close preview' });
     expect(close).toHaveAttribute('href', '/forms/abc/edit');
     // the word sits alone at the left, the close button is last at the right
     expect(screen.getByText('Preview').closest('div')).toHaveClass('left-3');

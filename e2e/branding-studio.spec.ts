@@ -65,7 +65,7 @@ test('Full screen is the real form alone: no top bar, no text about previewing, 
   await expect(page.locator('label').first()).toBeVisible({ timeout: 60000 });
   await expect(page.getByText('Preview mode')).toHaveCount(0);
   await expect(page.getByText('Respondents see this exactly as shown')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Back to editor' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Close preview' })).toHaveCount(0);
   await expect(page.getByRole('radiogroup', { name: 'Preview device' })).toHaveCount(0);
   await expect(page.locator('iframe')).toHaveCount(0); // the form itself, not a frame of it
   await expect(page.locator('aside')).toHaveCount(0); // none of the app's own frame

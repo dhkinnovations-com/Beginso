@@ -137,7 +137,9 @@ export function useBuilderPublishFlow({
     flushPendingEdits();
     expectPreview();
     queryClient.removeQueries({ queryKey: ['form', id] });
-    router.push(`/forms/${id}/preview`);
+    // The tab goes along, so closing the preview returns to it rather than to Build.
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    router.push(`/forms/${id}/preview${tab ? `?tab=${encodeURIComponent(tab)}` : ''}`);
   }, [saveFirst, id, queryClient, router]);
 
   // The same, in a NEW tab, for "Full screen" in the Branding studio: the editor stays where it is. The tab is opened at once, while the click
