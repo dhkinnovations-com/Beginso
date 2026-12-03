@@ -17,9 +17,9 @@ import type { LocationMetric } from './types';
 const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-// A place comes from an internet address, which says roughly which town someone is in and never their street, so the map
-// does not zoom in to streets.
-const MAX_ZOOM = 11;
+// A person may zoom right in to street level (the tiles go to 18). A place still comes from an internet address, which says roughly which
+// town someone is in and never their street: the map's note and each pin's tooltip say it is approximate. The first view stays zoomed out.
+const MAX_ZOOM = 18;
 
 // The service that says where an internet address is, named in the map's own credit corner.
 const PLACES_CREDIT = 'Places: <a href="https://ipwho.is" target="_blank" rel="noopener noreferrer">ipwho.is</a>';
