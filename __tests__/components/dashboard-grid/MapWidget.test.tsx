@@ -111,7 +111,7 @@ describe('MapWidget', () => {
     await waitFor(() => expect(leaflet.markers).toHaveLength(1));
     expect(leaflet.L.circle).not.toHaveBeenCalled();
     expect(leaflet.L.map).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 18 })); // a person may zoom in to street level
-    expect(screen.getByText(/Places are approximate/)).toBeInTheDocument();
+    expect(screen.queryByText(/Places are approximate/)).not.toBeInTheDocument();
     expect(leaflet.mapObj.attributionControl.addAttribution).toHaveBeenCalledWith(expect.stringContaining('ipwho.is'));
     expect(screen.queryByText(/ipwho/)).not.toBeInTheDocument(); // only in the map's credit corner
   });
