@@ -73,3 +73,10 @@ describe('teamService: ownership and leaving', () => {
     expect(axiosInstance.post).toHaveBeenCalledWith('/api/workspaces/acme/leave');
   });
 });
+
+describe('a sign-in the browser could not send to Google', () => {
+  it('says it may be Tor, a VPN or a blocker, not only the internet connection', () => {
+    expect(getFriendlyErrorMessage(new Error('Firebase: Error (auth/network-request-failed).'))).toContain('Tor, a VPN or an ad blocker');
+    expect(getFriendlyErrorMessage(new Error('Network Error'))).toBe('Unable to connect. Please check your internet connection and try again.');
+  });
+});
