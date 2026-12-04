@@ -23,17 +23,34 @@ import type { Template } from '@/types/form';
 
 const FILTER_FROM = 12; // chips only appear when the gallery is big enough to need them
 
+/** The blank card's picture: an empty sheet with a plus, on a dotted ground. Theme colours only. */
+function BlankPicture() {
+  return (
+    <div className="relative flex w-full items-end justify-center overflow-hidden border-b border-(--border-default) bg-(--accent-soft) bg-[radial-gradient(var(--border-strong)_1px,transparent_1px)] bg-size-[16px_16px]" style={{ aspectRatio: THUMB_ASPECT }}>
+      <div className="flex h-5/6 w-1/2 flex-col gap-3 rounded-t-xl border border-b-0 border-(--border-default) bg-(--surface-card) p-4 shadow-(--shadow-md)">
+        <span className="h-2.5 w-2/3 rounded-full bg-(--border-strong)" />
+        <span className="h-6 rounded-md border border-dashed border-(--border-strong)" />
+        <span className="flex flex-1 items-center justify-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-(--action-primary) text-white">
+            <Plus size={24} />
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** The real form, drawn by the same layouts the public form uses. Only once the card is near the screen: there are many of them. */
 function CardPicture({ template }: { template: Template | null }) {
   const [ref, near] = useNearViewport<HTMLDivElement>();
   return (
     <div ref={ref} aria-hidden="true">
-      {template && near ? (
+      {!template ? (
+        <BlankPicture />
+      ) : near ? (
         <TemplateThumb template={template} />
       ) : (
-        <div className="flex w-full items-center justify-center border-b border-(--border-default) bg-(--bg-subtle) text-(--text-muted)" style={{ aspectRatio: THUMB_ASPECT }}>
-          {!template && <Plus size={40} />}
-        </div>
+        <div className="w-full border-b border-(--border-default) bg-(--bg-subtle)" style={{ aspectRatio: THUMB_ASPECT }} />
       )}
     </div>
   );
