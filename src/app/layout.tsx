@@ -9,6 +9,7 @@ import { ClickCaretGuard } from '@/components/providers/ClickCaretGuard';
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND_MARK } from '@/lib/brand';
+import { publicOrigin } from '@/lib/publicFormUrl';
 
 const inter = Inter({
   variable: "--font-inter",
@@ -51,9 +52,15 @@ const pacificoFont = Pacifico({ variable: "--font-pacifico", subsets: ["latin"],
 const bebasneueFont = Bebas_Neue({ variable: "--font-bebas-neue", subsets: ["latin"], preload: false, weight: ['400'] });
 const spacemonoFont = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"], preload: false, weight: ['400', '700'] });
 
+const origin = publicOrigin();
+
 export const metadata: Metadata = {
+  // The share picture (app/opengraph-image.png) needs a full address.
+  ...(origin ? { metadataBase: new URL(origin) } : {}),
   title: { default: "Beginso", template: "%s · Beginso" },
-  description: "Automated Beginso",
+  description: "Build forms, collect responses, and turn them into insights your whole team can act on.",
+  openGraph: { type: "website", siteName: "Beginso" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: BRAND_MARK,
   },

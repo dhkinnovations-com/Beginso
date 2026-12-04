@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- The picture a Beginso link shows when it is shared. Edit this, then run: node scripts/build-og-image.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: 'DM Sans', sans-serif; color: #0c1730; background: #fbfcfe; }
+  .abs { position: absolute; }
+  .panel { left: 640px; top: 0; width: 560px; height: 630px; background: #e6ecf8 radial-gradient(#b9c7e6 1.4px, transparent 1.4px) 0 0 / 22px 22px; }
+  .logo { left: 72px; top: 76px; width: 330px; }
+  h1 { left: 72px; top: 220px; width: 540px; font-size: 58px; line-height: 1.1; letter-spacing: -1.6px; font-weight: 700; }
+  p { left: 72px; top: 428px; width: 560px; font-size: 24px; line-height: 1.45; color: #44506b; }
+  .url { left: 72px; top: 524px; padding: 13px 28px; border-radius: 40px; background: #3c69cc; color: #fff; font-size: 23px; font-weight: 600; }
+  .card { background: #fff; border: 1px solid #d5dcec; border-radius: 18px; box-shadow: 0 18px 40px rgb(20 35 65 / .13); }
+  .form { left: 696px; top: 70px; width: 380px; overflow: hidden; }
+  .form header { background: #284682; color: #fff; padding: 18px 28px; font-size: 23px; font-weight: 700; }
+  .form div.body { padding: 15px 28px 18px; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 7px; }
+  label i { color: #d92d20; font-style: normal; }
+  .input { height: 38px; border: 1px solid #cfd6e6; border-radius: 9px; margin-bottom: 11px; padding: 0 13px; font-size: 15px; line-height: 36px; color: #1d2940; }
+  .chips { display: flex; gap: 8px; margin-bottom: 13px; }
+  .chip { border: 1px solid #cfd6e6; border-radius: 9px; padding: 8px 14px; font-size: 14px; }
+  .chip.on { border-color: #3c69cc; background: #eaf0fd; color: #2b4fa3; font-weight: 700; }
+  .btn { height: 40px; border-radius: 9px; background: #3c69cc; color: #fff; font-weight: 700; font-size: 16px; text-align: center; line-height: 40px; }
+  .toast { left: 940px; top: 34px; width: 236px; padding: 15px 16px; display: flex; gap: 12px; align-items: center; }
+  .toast img { width: 46px; height: 46px; border-radius: 50%; background: #ffd9a8; }
+  .toast b { display: block; font-size: 16px; }
+  .toast span { font-size: 14px; color: #5a6682; }
+  .chart { left: 760px; top: 432px; width: 384px; padding: 16px 24px 18px; }
+  .chart small { font-size: 14px; color: #5a6682; }
+  .chart strong { display: block; font-size: 30px; line-height: 1.2; }
+  .bars { display: flex; align-items: flex-end; gap: 14px; height: 52px; margin-top: 8px; }
+  .bars i { flex: 1; border-radius: 4px 4px 0 0; background: #a9bdea; }
+  .bars i:last-child { background: #3c69cc; }
+</style>
+</head>
+<body>
+  <div class="abs panel"></div>
+  <img class="abs logo" src="../public/logo-full-light.svg" alt="">
+  <h1 class="abs">Build forms.<br>Collect responses.<br>Act on them.</h1>
+  <p class="abs">Forms, responses and insights for your team.</p>
+  <div class="abs url">beginso.com</div>
+
+  <div class="abs card form">
+    <header>Event registration</header>
+    <div class="body">
+      <label>Full name <i>*</i></label><div class="input">Priya Sharma</div>
+      <label>Email <i>*</i></label><div class="input">priya@example.com</div>
+      <label>Which day will you join?</label>
+      <div class="chips"><span class="chip on">Friday</span><span class="chip">Saturday</span></div>
+      <div class="btn">Submit</div>
+    </div>
+  </div>
+  <div class="abs card toast"><img src="../public/avatars/03.svg" alt=""><div><b>New response</b><span>Event registration</span></div></div>
+  <div class="abs card chart">
+    <small>Responses this week</small><strong>128</strong>
+    <div class="bars"><i style="height:34%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:68%"></i><i style="height:60%"></i><i style="height:82%"></i><i style="height:100%"></i></div>
+  </div>
+</body>
+</html>

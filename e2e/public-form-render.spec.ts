@@ -14,6 +14,12 @@ test.describe('Public form — SSR render', () => {
     expect(inputCount).toBeGreaterThanOrEqual(6); // page 1 alone has 6 visible fields + honeypot
   });
 
+  test('a shared form link carries the Beginso picture', async ({ request }) => {
+    const html = await (await request.get('/f/mock-valid')).text();
+    expect(html).toMatch(/property="og:image" content="[^"]*opengraph-image/);
+    expect(html).toMatch(/name="twitter:image" content="[^"]*opengraph-image/);
+  });
+
   test('sets the browser tab title from the form schema', async ({ page }) => {
     await page.goto('/f/mock-valid');
     await expect(page).toHaveTitle('Customer Feedback Survey · Beginso');
