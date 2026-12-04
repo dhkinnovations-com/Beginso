@@ -111,7 +111,11 @@ export function getFriendlyErrorMessage(error: unknown, options: FriendlyErrorOp
   if (message.includes('auth/invalid-email')) {
     return 'Please enter a valid email address.';
   }
-  if (message.includes('auth/network-request-failed') || message.includes('Network Error') || message.includes('ERR_CONNECTION_REFUSED')) {
+  // The sign-in call goes from the browser straight to Google, so Tor, some VPNs and networks, and blockers can stop it while this site loads fine.
+  if (message.includes('auth/network-request-failed')) {
+    return 'We could not reach the sign-in service. Check your internet connection. If you use Tor, a VPN or an ad blocker, turn it off or try another browser or network.';
+  }
+  if (message.includes('Network Error') || message.includes('ERR_CONNECTION_REFUSED')) {
     return 'Unable to connect. Please check your internet connection and try again.';
   }
   if (message.includes('auth/popup-blocked')) {
