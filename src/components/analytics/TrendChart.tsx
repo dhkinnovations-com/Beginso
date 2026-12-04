@@ -61,12 +61,13 @@ export function TrendChart({ data, isLoading, isError = false, onRetry, isAllTim
 
   if (isError) {
     return (
-      <Card role="alert" className="flex min-h-28 items-center justify-between gap-4">
-        <div>
-          <p className="bg-body-sm font-semibold text-(--text-primary)">Unable to load the response trend</p>
-          <p className="mt-1 bg-caption text-(--text-muted)">The rest of the dashboard is still available.</p>
-        </div>
-        {onRetry && <Button variant="secondary" size="small" onClick={onRetry}>Try again</Button>}
+      <Card role="alert" className="flex flex-col justify-center">
+        <EmptyState
+          icon={<TrendingUp />}
+          title="Unable to load the response trend"
+          description="The rest of the dashboard is still available."
+          actions={onRetry && <Button variant="secondary" size="small" onClick={onRetry}>Try again</Button>}
+        />
       </Card>
     );
   }
@@ -95,11 +96,15 @@ export function TrendChart({ data, isLoading, isError = false, onRetry, isAllTim
   // Minimum-data rule: a line through fewer than ten responses implies a trend that is not there.
   if (totalResponses < MIN_TREND_POINTS) {
     return (
-      <Card>
+      <Card className="flex flex-col">
         <h3 className="bg-h5 text-(--text-primary) font-bold mb-4">Response Trend</h3>
-        <p className="text-4xl font-bold tabular-nums text-(--text-primary)">{totalResponses}</p>
-        <p className="bg-body-sm text-(--text-muted) mt-1">{totalResponses === 1 ? 'response' : 'responses'} in this range</p>
-        <p className="bg-body-sm text-(--text-muted) mt-3">{NOT_ENOUGH_DATA}</p>
+        {/* The card is as tall as the one beside it: the message sits in its middle, so it never looks half drawn. */}
+        <EmptyState
+          className="flex-1 justify-center"
+          icon={<TrendingUp />}
+          title={`${totalResponses} ${totalResponses === 1 ? 'response' : 'responses'} in this range`}
+          description={NOT_ENOUGH_DATA}
+        />
       </Card>
     );
   }

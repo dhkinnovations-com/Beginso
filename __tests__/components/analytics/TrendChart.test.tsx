@@ -54,6 +54,12 @@ describe('TrendChart', () => {
     expect(screen.getByText('No responses yet')).toBeInTheDocument();
   });
 
+  it('with too few responses for a line, says how many in a centred message', () => {
+    render(<TrendChart data={{ bucket: 'day', points: [{ bucketStart: '2026-08-01', responses: 1 }] }} isLoading={false} />);
+    expect(screen.getByRole('heading', { name: '1 response in this range' }).parentElement).toHaveClass('bg-empty', 'justify-center');
+    expect(screen.getByText('Not enough data to show a trend yet.')).toBeInTheDocument();
+  });
+
   it('renders the chart with a series matching the trend points, and a matching sr-only table', () => {
     const data = mockAnalyticsTrends();
     render(<TrendChart data={data} isLoading={false} />);
