@@ -22,6 +22,8 @@ const PUBLIC_AUTH_PATHS = new Set([
 // PUBLIC_AUTH_PATHS, so the two sets keep meaning what their names say.
 const PUBLIC_DATA_PATHS = new Set([
   'api/templates/public',
+  // The ready-made Looks, offered by the guest builder (/try/build).
+  'api/form-looks',
 ]);
 // The invitation preview is public on the backend (a person opens the emailed link BEFORE signing in), so it must not be
 // stopped here with 401. Only the GET previews: accept needs a session and is never matched.

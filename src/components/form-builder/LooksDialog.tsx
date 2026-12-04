@@ -65,9 +65,9 @@ export function LookPreview({ look }: { look: Look }) {
   );
 }
 
-function LookCard({ name, note, look, actions, onUse }: { name: string; note?: string; look: Look; actions?: React.ReactNode; onUse?: () => void }) {
+export function LookCard({ name, note, look, actions, onUse, selected }: { name: string; note?: string; look: Look; actions?: React.ReactNode; onUse?: () => void; selected?: boolean }) {
   return (
-    <li className="group flex flex-col gap-2 rounded-xl border border-(--border-default) bg-(--surface-card) p-2">
+    <li aria-current={selected || undefined} className={bx('group flex flex-col gap-2 rounded-xl border bg-(--surface-card) p-2', selected ? 'border-(--border-focus) ring-1 ring-(--border-focus)' : 'border-(--border-default)')}>
       <div className="relative">
         <LookPreview look={look} />
         {onUse && (

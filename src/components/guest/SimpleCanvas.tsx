@@ -6,7 +6,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Trash2, X } from 'lucide-react';
 import { Switch } from '@/components/ui/Switch';
 import { useBuilderStore } from '@/store/builderStore';
-import { brandButtonStyle, brandCardClass, brandPanelStyle, brandTypeStyle, brandWashStyle } from '@/lib/formTheme';
+import { brandButtonStyle, brandCardClass, brandLookProps, brandPanelStyle, brandTypeStyle, brandWashStyle, effectiveTheme } from '@/lib/formTheme';
+import { normaliseLayout } from '@/lib/layoutPresets';
+import { bx } from '@/lib/utils';
 import { AddQuestionButton } from './QuestionTypeMenu';
 import type { FormField } from '@/types/form';
 
@@ -97,6 +99,8 @@ export function SimpleCanvas({ setTitle }: { setTitle: (t: string) => void }) {
   const activePageId = useBuilderStore((s) => s.activePageId);
   const { setPageTitle, setPageDescription, setActivePageId, addField, reorderFields, deletePage } = useBuilderStore.getState();
   const successMessage = useBuilderStore((s) => s.settings.successMessage ?? '');
+  const layout = normaliseLayout(useBuilderStore((s) => s.settings.layout));
+  const { className: lookClass, style: lookStyle, ...lookAttrs } = brandLookProps({ theme: effectiveTheme(layout, branding.theme), primaryColor: branding.primaryColor });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
   const sorted = [...pages].sort((a, b) => a.order - b.order);
@@ -110,7 +114,8 @@ export function SimpleCanvas({ setTitle }: { setTitle: (t: string) => void }) {
   return (
     <div className="min-h-full">
       <div className="bg-form-type min-h-full p-4 sm:p-10" style={{ ...brandTypeStyle(branding), ...brandWashStyle(branding) }}>
-      <div className={`mx-auto max-w-2xl ${brandCardClass(branding)}`}>
+      <div {...lookAttrs} className={bx(lookClass, 'mx-auto max-w-2xl')} style={lookStyle}>
+      <div className={brandCardClass(branding)}>
         <div className="flex flex-col gap-2 px-5 py-6 text-white sm:px-8" style={brandPanelStyle(branding)}>
           {branding.logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- object URL of a local image, not a static asset
@@ -168,6 +173,7 @@ export function SimpleCanvas({ setTitle }: { setTitle: (t: string) => void }) {
           </DndContext>
           <span className="self-start rounded-md px-6 py-2.5 bg-body font-semibold" style={brandButtonStyle(branding)} aria-hidden="true">Submit</span>
         </div>
+      </div>
       </div>
       <div className="mx-auto mt-4 flex max-w-2xl flex-col gap-3">
         <div className="flex flex-col gap-1">
