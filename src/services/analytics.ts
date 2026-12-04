@@ -1,6 +1,7 @@
 import axiosInstance from '@/lib/axios';
 import { workspaceHeaders } from '@/lib/workspaceHeaders';
 import type { StageCategory } from '@/types/stage';
+import type { ResponseLocation } from '@/types/dashboard';
 import type {
   AnalyticsOverview,
   AnalyticsFormSummary,
@@ -164,6 +165,16 @@ export const analyticsService = {
     axiosInstance
       .get<RawQuestionsEnvelope>('/api/analytics/questions', { params, headers: workspaceHeaders(scope) })
       .then((r) => toQuestionBreakdowns(r.data)),
+
+  // Where one form's responses came from, grouped by place (the rows the Home map is drawn from).
+  getLocations: (params: GetAnalyticsParams, scope = 'personal'): Promise<{ locations: ResponseLocation[]; totalResponses: number }> =>
+    axiosInstance
+      .get('/api/analytics/locations', { params, headers: workspaceHeaders(scope) })
+      .then((r) => {
+        const body = r.data?.data ?? r.data;
+        if (!Array.isArray(body?.locations)) throw new Error('Unexpected /api/analytics/locations response shape');
+        return { locations: body.locations as ResponseLocation[], totalResponses: Number(body.totalResponses) || 0 };
+      }),
 
   // `scope` is 'personal' (default) or a workspace slug for the Insights page.
   getFormsSummary: (params: { from?: string; to?: string; page?: number; limit?: number }, scope = 'personal'): Promise<AnalyticsFormsSummaryResult> =>

@@ -7,7 +7,8 @@
 // 'customCharts' is the form's own saved charts (CustomChartsSection) - always placed right before
 // 'questions' in every preset below, so the Per-Question Breakdown a user has to scroll past to
 // reach it never grows between them.
-export type DashboardCardId = 'stats' | 'charts' | 'customCharts' | 'questions';
+// 'map' is where this form's responses came from: the same map widget as Home, on every form.
+export type DashboardCardId = 'stats' | 'charts' | 'map' | 'customCharts' | 'questions';
 
 export type DashboardPresetId = 'generic' | 'hiring' | 'event' | 'feedback' | 'sales';
 
@@ -18,17 +19,17 @@ export interface DashboardPreset {
   cards: DashboardCardId[];
 }
 
-const GENERIC: DashboardPreset = { id: 'generic', label: null, cards: ['stats', 'charts', 'customCharts', 'questions'] };
+const GENERIC: DashboardPreset = { id: 'generic', label: null, cards: ['stats', 'charts', 'map', 'customCharts', 'questions'] };
 
 const PRESETS: Record<Exclude<DashboardPresetId, 'generic'>, DashboardPreset> = {
   // Starting orders - product can tune these; the point is the ordering lives in one pure map.
   // Hiring: who applied and how (answers) before the volume curve.
-  hiring: { id: 'hiring', label: 'Hiring dashboard', cards: ['stats', 'customCharts', 'questions', 'charts'] },
+  hiring: { id: 'hiring', label: 'Hiring dashboard', cards: ['stats', 'customCharts', 'questions', 'charts', 'map'] },
   // Events: sign-up volume over time is the headline.
-  event: { id: 'event', label: 'Event dashboard', cards: ['charts', 'stats', 'customCharts', 'questions'] },
+  event: { id: 'event', label: 'Event dashboard', cards: ['charts', 'stats', 'map', 'customCharts', 'questions'] },
   // Feedback: the answer breakdown is the headline.
-  feedback: { id: 'feedback', label: 'Feedback dashboard', cards: ['stats', 'customCharts', 'questions', 'charts'] },
-  sales: { id: 'sales', label: 'Sales dashboard', cards: ['stats', 'charts', 'customCharts', 'questions'] },
+  feedback: { id: 'feedback', label: 'Feedback dashboard', cards: ['stats', 'customCharts', 'questions', 'charts', 'map'] },
+  sales: { id: 'sales', label: 'Sales dashboard', cards: ['stats', 'charts', 'map', 'customCharts', 'questions'] },
 };
 
 const CATEGORY_TO_PRESET: Record<string, Exclude<DashboardPresetId, 'generic'>> = {

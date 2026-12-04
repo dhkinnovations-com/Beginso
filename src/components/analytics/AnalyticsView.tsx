@@ -27,6 +27,8 @@ import { WorkspaceSummaryCards } from './WorkspaceSummaryCards';
 import { Select } from '@/components/ui/Select';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { TemplateDashboard } from './TemplateDashboard';
+import { MapWidget } from '@/components/dashboard-grid/MapWidget';
+import { responseMapMetric } from '@/components/dashboard-grid/personalHome';
 import dynamic from 'next/dynamic';
 
 // Pulls in dnd-kit; only form analytics (not the all-forms view) renders it.
@@ -175,6 +177,15 @@ export function AnalyticsView({ formId, scope = 'personal', title = 'Insights' }
     queryFn: () => analyticsService.getQuestions({ formId, from, to, timezone }, formScope),
     enabled: !!formId && !!formScope,
   });
+
+  // A server without this route answers 404: the map is then simply not shown, so no retry.
+  const locationsQuery = useQuery({
+    queryKey: analyticsKeys.locations(formId as string, range),
+    queryFn: () => analyticsService.getLocations({ formId, from, to }, formScope),
+    enabled: !!formId && !!formScope,
+    retry: false,
+  });
+  const locations = locationsQuery.data;
 
   // Same key as CustomChartsSection's list query, so this shares its cache entry (no extra request).
   const chartsQuery = useQuery({
@@ -457,6 +468,12 @@ export function AnalyticsView({ formId, scope = 'personal', title = 'Insights' }
                   />
                 </div>
               ),
+              // The Home map itself (same component and data shape), for this form only.
+              map: locations && locations.totalResponses > 0 ? (
+                <div className="h-112">
+                  <MapWidget metric={responseMapMetric(locations.locations, locations.totalResponses)} />
+                </div>
+              ) : undefined,
               customCharts: formScope ? (
                 <CustomChartsSection
                   form={form}

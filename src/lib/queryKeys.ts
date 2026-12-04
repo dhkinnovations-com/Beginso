@@ -90,6 +90,8 @@ export const analyticsKeys = {
     [...analyticsKeys.all, 'trends', formId, range, bucket] as const,
   questions: (formId: string, range: AnalyticsRangeParams) =>
     [...analyticsKeys.all, 'questions', formId, range] as const,
+  locations: (formId: string, range: AnalyticsRangeParams) =>
+    [...analyticsKeys.all, 'locations', formId, range] as const,
   // `scope` is a key segment (workspace slug or 'personal'), so switching workspaces never serves another's rows.
   formsSummary: (range: AnalyticsRangeParams, page: number, scope = 'personal') =>
     [...analyticsKeys.all, 'forms', scope, range, page] as const,
