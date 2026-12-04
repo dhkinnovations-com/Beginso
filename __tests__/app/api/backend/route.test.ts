@@ -117,6 +117,11 @@ describe('BFF proxy — allowlist', () => {
     expect(fetch).toHaveBeenCalled();
   });
 
+  it('lets a visitor with no session read the ready-made Looks (a 401 would send a guest builder to /login)', async () => {
+    const res = await GET(new NextRequest('http://localhost/api/backend/api/form-looks'), { params: Promise.resolve({ path: ['api', 'form-looks'] }) });
+    expect(res.status).toBe(200);
+  });
+
   // Saved form styles ("Save my style") live under their own root: without the allowlist entry every call 404s through the BFF.
   it('allows GET, POST, PATCH and DELETE under /api/form-styles', async () => {
     const { POST, PATCH, DELETE } = await import('@/app/api/backend/[...path]/route');
