@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -14,13 +14,47 @@ import { useAuth } from '@/hooks/useAuth';
 import { instantiateTemplate, type TemplateInput } from '@/lib/guest/instantiateTemplate';
 import { clearDraft, loadDraft, saveDraft, type GuestDraft } from '@/lib/guest/guestDraft';
 import { isGalleryTemplate } from '@/lib/guest/galleryFilter';
-import { LayoutThumb } from '@/components/guest/LayoutThumb';
-import { LAYOUT_PRESETS } from '@/lib/layoutPresets';
+import { THUMB_ASPECT, TemplateThumb } from '@/components/templates/TemplateThumb';
+import { useNearViewport } from '@/components/templates/TemplateGalleryCard';
+import { effectiveBranding, templateToPreviewSchema } from '@/lib/templatePreview';
 import { trackFunnel } from '@/lib/guest/funnel';
 import { cn } from '@/lib/utils';
 import type { Template } from '@/types/form';
 
 const FILTER_FROM = 12; // chips only appear when the gallery is big enough to need them
+
+/** The blank card's picture: an empty sheet with a plus, on a dotted ground. Theme colours only. */
+function BlankPicture() {
+  return (
+    <div className="relative flex w-full items-end justify-center overflow-hidden border-b border-(--border-default) bg-(--accent-soft) bg-[radial-gradient(var(--border-strong)_1px,transparent_1px)] bg-size-[16px_16px]" style={{ aspectRatio: THUMB_ASPECT }}>
+      <div className="flex h-5/6 w-1/2 flex-col gap-3 rounded-t-xl border border-b-0 border-(--border-default) bg-(--surface-card) p-4 shadow-(--shadow-md)">
+        <span className="h-2.5 w-2/3 rounded-full bg-(--border-strong)" />
+        <span className="h-6 rounded-md border border-dashed border-(--border-strong)" />
+        <span className="flex flex-1 items-center justify-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-(--action-primary) text-white">
+            <Plus size={24} />
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The real form, drawn by the same layouts the public form uses. Only once the card is near the screen: there are many of them. */
+function CardPicture({ template }: { template: Template | null }) {
+  const [ref, near] = useNearViewport<HTMLDivElement>();
+  return (
+    <div ref={ref} aria-hidden="true">
+      {!template ? (
+        <BlankPicture />
+      ) : near ? (
+        <TemplateThumb template={template} />
+      ) : (
+        <div className="w-full border-b border-(--border-default) bg-(--bg-subtle)" style={{ aspectRatio: THUMB_ASPECT }} />
+      )}
+    </div>
+  );
+}
 
 // Screen 1 of the logged-out builder: one click on a card opens the editor. No account, no server write; the only
 // request is the public template read.
@@ -53,7 +87,9 @@ export default function TryPage() {
       ? instantiateTemplate(template as unknown as TemplateInput)
       : { title: 'Untitled form', fields: [], pages: [{ id: crypto.randomUUID(), order: 0 }], settings: { honeypotEnabled: true } };
     await clearDraft();
-    await saveDraft({ ...fresh, branding: {}, designed: true });
+    // The same look the card shows: the template's own, or its category's.
+    const look = template ? templateToPreviewSchema(template) : null;
+    await saveDraft({ ...fresh, settings: { ...fresh.settings, ...(look ? { layout: look.settings.layout } : {}) }, branding: template ? effectiveBranding(template) : {}, designed: true });
     trackFunnel('guest_template_chosen', { template: template?.name ?? 'blank' });
     router.push('/try/build');
   };
@@ -71,19 +107,19 @@ export default function TryPage() {
   });
   const choose = (template: Template | null) => (existing ? setPending({ template }) : void start(template));
 
-  const cards: { id: string; name: string; description: string; template: Template | null; labels: string[] }[] = [
-    { id: 'blank', name: 'Blank form', description: 'Start empty and add your own questions.', template: null, labels: [] },
-    ...visible.map((t) => ({ id: t._id, name: t.name, description: t.description, template: t, labels: t.fields.filter((f) => !f.deleted).map((f) => f.label) })),
+  const cards: { id: string; name: string; description: string; template: Template | null }[] = [
+    { id: 'blank', name: 'Blank form', description: 'Start empty and add your own questions.', template: null },
+    ...visible.map((t) => ({ id: t._id, name: t.name, description: t.description, template: t })),
   ];
 
   return (
-    <main className="flex min-h-screen flex-col bg-(--bg-page) lg:h-dvh lg:overflow-hidden">
+    <main className="flex min-h-screen flex-col bg-(--bg-page)">
       <header className="flex items-center justify-between px-4 py-4 sm:px-8">
         <Link href="/" aria-label="Beginso home"><Wordmark height={36} /></Link>
         <Link href="/login?next=/forms/claim" className="bg-body-sm font-medium text-(--text-secondary) hover:text-(--text-primary)">Log in</Link>
       </header>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-5 px-4 pb-6 sm:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pb-6 sm:px-8">
         {existing && (
           <Alert variant="info" title="You have a form in progress">
             <div className="mt-2 flex flex-wrap gap-2">
@@ -109,25 +145,21 @@ export default function TryPage() {
         )}
 
         {isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} variant="block" width="100%" height={180} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} variant="block" width="100%" height={280} />)}</div>
         ) : (
           <>
             {error && <p className="bg-body-sm text-(--text-muted)">Templates did not load. You can still start with a blank form.</p>}
-            <ul className="grid min-h-0 flex-1 auto-rows-[12rem] gap-4 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-              {cards.map((c, idx) => (
-                <li key={c.id} className="min-h-0">
-                  <button type="button" disabled={authLoading} onClick={() => choose(c.template)} className="group grid h-full w-full grid-cols-[minmax(0,5fr)_minmax(0,4fr)] gap-4 rounded-xl border border-(--border-default) bg-(--surface-card) p-3 text-left transition-colors hover:border-(--border-focus) hover:bg-(--accent-soft) focus-visible:outline-2 focus-visible:outline-(--border-focus) max-sm:h-48">
-                    <span className="min-h-0 py-0.5">
-                      <LayoutThumb layout={LAYOUT_PRESETS[idx % LAYOUT_PRESETS.length].id} title={c.name} labels={c.labels} />
-                    </span>
-                    <span className="flex min-h-0 flex-col py-1">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {cards.map((c) => (
+                <li key={c.id} className="relative flex flex-col overflow-hidden rounded-xl border border-(--border-default) bg-(--surface-card) transition-shadow hover:border-(--border-focus) hover:shadow-(--shadow-md) focus-within:ring-2 focus-within:ring-(--border-focus)">
+                  <CardPicture template={c.template} />
+                  <div className="flex flex-1 flex-col gap-1 p-4">
+                    {/* Stretched over the whole card. The picture holds a button of its own (inert), so the card itself cannot be one. */}
+                    <button type="button" disabled={authLoading} onClick={() => choose(c.template)} className="text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none">
                       <span className="bg-body font-semibold text-(--text-primary)">{c.name}</span>
-                      <span className="mt-1 line-clamp-3 bg-body-sm text-(--text-secondary)">{c.description}</span>
-                      <span className="mt-auto flex size-9 items-center justify-center self-end rounded-lg bg-(--bg-subtle) text-(--text-primary) transition-colors group-hover:bg-(--action-primary) group-hover:text-(--text-on-brand)">
-                        <ArrowRight size={16} aria-hidden="true" />
-                      </span>
-                    </span>
-                  </button>
+                    </button>
+                    <p className="line-clamp-2 bg-body-sm text-(--text-secondary)">{c.description}</p>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -9,6 +9,7 @@ import { ClickCaretGuard } from '@/components/providers/ClickCaretGuard';
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND_MARK } from '@/lib/brand';
+import { publicOrigin } from '@/lib/publicFormUrl';
 
 const inter = Inter({
   variable: "--font-inter",
@@ -51,9 +52,15 @@ const pacificoFont = Pacifico({ variable: "--font-pacifico", subsets: ["latin"],
 const bebasneueFont = Bebas_Neue({ variable: "--font-bebas-neue", subsets: ["latin"], preload: false, weight: ['400'] });
 const spacemonoFont = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"], preload: false, weight: ['400', '700'] });
 
+const origin = publicOrigin();
+
 export const metadata: Metadata = {
+  // The share picture (app/opengraph-image.png) needs a full address.
+  ...(origin ? { metadataBase: new URL(origin) } : {}),
   title: { default: "Beginso", template: "%s · Beginso" },
-  description: "Automated Beginso",
+  description: "Build forms, collect responses, and turn them into insights your whole team can act on.",
+  openGraph: { type: "website", siteName: "Beginso" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: BRAND_MARK,
   },
@@ -77,7 +84,7 @@ export const metadata: Metadata = {
 // The light style ('beginso.lightVariant': mist | classic | paper, Mist when nothing is saved) is `data-light` while the page is light (Classic is no attribute), and the
 // text size ('beginso.textSize': default | large | xlarge) is `data-text` (Default is no attribute) in the signed-in app only. Both are set
 // here, before first paint, the same way the dark style is, so nothing flashes.
-const THEME_INIT_SCRIPT = `(function(){try{function skip(){var p=location.pathname;return /^[/](f|r)([/]|$)/.test(p)||/^[/]discover-templates[/][^/]+[/]preview$/.test(p)||(/^[/]forms[/][^/]+[/]preview$/.test(p)&&/[?&]embed=1/.test(location.search));}function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}function ck(n){try{var a=document.cookie.split('; ');for(var i=0;i<a.length;i++){if(a[i].indexOf(n+'=')===0)return decodeURIComponent(a[i].slice(n.length+1));}}catch(e){}return null;}var m=window.matchMedia('(prefers-color-scheme: dark)');function apply(){if(skip())return;var pref=get('beginso.theme')||ck('beginso_theme');var v=get('beginso.darkVariant');var l=get('beginso.lightVariant');var r=document.documentElement;var dark=pref==='dark'||(pref!=='light'&&m.matches);if(dark){r.setAttribute('data-theme','dark');if(v==='midnight'||v==='dimmed'){r.setAttribute('data-dark',v);}else{r.removeAttribute('data-dark');}r.removeAttribute('data-light');}else{r.removeAttribute('data-theme');r.removeAttribute('data-dark');if(l==='classic'){r.removeAttribute('data-light');}else{r.setAttribute('data-light',l==='paper'?'paper':'mist');}}}function size(){if(skip()||!/^[/](dashboard|exports|form-responses|forms|inbox|insights|my-submissions|notifications|search|settings|shared|templates|trash|workspaces|w)([/]|$)/.test(location.pathname))return;var t=get('beginso.textSize');var r=document.documentElement;if(t==='large'||t==='xlarge'){r.setAttribute('data-text',t);}else{r.removeAttribute('data-text');}}apply();size();if(m.addEventListener){m.addEventListener('change',apply);}else if(m.addListener){m.addListener(apply);}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{function skip(){var p=location.pathname;return /^[/](f|r)([/]|$)/.test(p)||/^[/]discover-templates[/][^/]+[/]preview$/.test(p)||p==='/try/preview'||(/^[/]forms[/][^/]+[/]preview$/.test(p)&&/[?&]embed=1/.test(location.search));}function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}function ck(n){try{var a=document.cookie.split('; ');for(var i=0;i<a.length;i++){if(a[i].indexOf(n+'=')===0)return decodeURIComponent(a[i].slice(n.length+1));}}catch(e){}return null;}var m=window.matchMedia('(prefers-color-scheme: dark)');function apply(){if(skip())return;var pref=get('beginso.theme')||ck('beginso_theme');var v=get('beginso.darkVariant');var l=get('beginso.lightVariant');var r=document.documentElement;var dark=pref==='dark'||(pref!=='light'&&m.matches);if(dark){r.setAttribute('data-theme','dark');if(v==='midnight'||v==='dimmed'){r.setAttribute('data-dark',v);}else{r.removeAttribute('data-dark');}r.removeAttribute('data-light');}else{r.removeAttribute('data-theme');r.removeAttribute('data-dark');if(l==='classic'){r.removeAttribute('data-light');}else{r.setAttribute('data-light',l==='paper'?'paper':'mist');}}}function size(){if(skip()||!/^[/](dashboard|exports|form-responses|forms|inbox|insights|my-submissions|notifications|search|settings|shared|templates|trash|workspaces|w)([/]|$)/.test(location.pathname))return;var t=get('beginso.textSize');var r=document.documentElement;if(t==='large'||t==='xlarge'){r.setAttribute('data-text',t);}else{r.removeAttribute('data-text');}}apply();size();if(m.addEventListener){m.addEventListener('change',apply);}else if(m.addListener){m.addListener(apply);}}catch(e){}})();`;
 
 export default function RootLayout({
   children,

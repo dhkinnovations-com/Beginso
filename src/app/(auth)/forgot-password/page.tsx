@@ -5,10 +5,13 @@ import { FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { AuthCard } from '@/components/auth/AuthCard';
 import { Input } from '@/components/ui/Input';
 import { authService } from '@/services/auth';
 import { loginSchema } from '@/lib/schemas/loginSchema';
+
+const TEXT_LINK = 'inline-flex min-h-11 items-start bg-body-sm font-semibold text-(--accent-soft-text) hover:text-(--accent-soft-text)';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -97,15 +100,21 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      {sent && (
-        <Button type="button" className="w-full" onClick={() => setSent(false)}>
-          Try another email
-        </Button>
+      {/* Once the link is sent, going back to log in is the next step, so it takes the button. */}
+      {sent ? (
+        <>
+          <ButtonLink href="/login" className="w-full">
+            Back to login
+          </ButtonLink>
+          <button type="button" onClick={() => setSent(false)} className={TEXT_LINK}>
+            Try another email
+          </button>
+        </>
+      ) : (
+        <Link href="/login" className={TEXT_LINK}>
+          Back to login
+        </Link>
       )}
-
-      <Link href="/login" className="inline-flex min-h-11 items-start bg-body-sm font-semibold text-(--accent-soft-text) hover:text-(--accent-soft-text)">
-        Back to login
-      </Link>
     </AuthCard>
   );
 }

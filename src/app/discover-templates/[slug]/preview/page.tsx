@@ -2,7 +2,12 @@
 
 import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { usePublicTemplates } from '@/hooks/usePublicTemplates';
+import { templatesService } from '@/services/templates';
+import { templateKeys } from '@/lib/queryKeys';
+import { TemplateFullPreview } from '@/components/preview/TemplateFullPreview';
+import Link from 'next/link';
 import { findTemplateBySlugOrId } from '@/lib/templateSlug';
 import { templateToPreviewSchema, templatePreviewSlug } from '@/lib/templatePreview';
 import { PublicFormShell } from '@/components/public-form/PublicFormShell';
@@ -17,12 +22,23 @@ import { Skeleton } from '@/components/ui/Skeleton';
 // surrounding chrome, so this page is always just the form, nothing else.
 export default function TemplatePreviewPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { data: templates, isLoading } = usePublicTemplates();
-  const template = findTemplateBySlugOrId(templates, slug);
-  // The detail page's frame asks for a see-through document (?embed=1&bg=0): its own stage carries the form's page, so the form can sit on it at any device width.
+  // A frame asks for a see-through document (?embed=1&bg=0): the page around it carries the form's page, so the form can sit on it at any device width.
   const searchParams = useSearchParams();
   const search = searchParams.toString();
-  const seeThrough = searchParams.get('embed') === '1' && searchParams.get('bg') === '0';
+  const embed = searchParams.get('embed') === '1';
+  const seeThrough = embed && searchParams.get('bg') === '0';
+  // The signed-in Templates page also lists a workspace's own templates (?scope=), which the public list does not have.
+  const scope = searchParams.get('scope');
+  const publicList = usePublicTemplates({ enabled: !scope });
+  const ownList = useQuery({ queryKey: templateKeys.list(scope ?? ''), queryFn: () => templatesService.getTemplates(scope ?? ''), enabled: !!scope });
+  const { data: templates, isLoading } = scope ? ownList : publicList;
+  const template = findTemplateBySlugOrId(templates, slug);
+
+  // Tells the page holding the frame that there is something to see, so it can drop its placeholder.
+  const drawn = embed && !!template;
+  useEffect(() => {
+    if (drawn) window.parent.postMessage({ type: 'beginso-preview-drawn' }, window.location.origin);
+  }, [drawn]);
 
   // No reserved scrollbar strip at the side of this document: it would show as an empty band next to the form's page.
   useEffect(() => {
@@ -47,6 +63,9 @@ export default function TemplatePreviewPage() {
     );
   }
 
+  // Opened on its own ("Open full preview"): the same screen as every other preview, closing back to the template's page.
+  if (!embed) return <TemplateFullPreview template={template} backHref={`/discover-templates/${slug}`} action={<Link href={`/discover-templates/${slug}`} className="px-3 bg-body-sm font-semibold text-(--text-link) hover:underline">About this template</Link>} />;
+
   // The whole document is the form, so it keeps the form's own light look whatever the visitor's theme (see FormThemeScope).
   // Inside a fixed, full-height box (as the Branding studio's preview is), so the shell's `min-h-full` has a height to fill and the form's own page
   // background covers the whole frame instead of stopping where the form ends.
@@ -55,7 +74,7 @@ export default function TemplatePreviewPage() {
   return (
     <FormThemeScope>
       <div className={`fixed inset-0 z-50 overflow-y-auto ${seeThrough ? 'flex flex-col bg-transparent scrollbar-none [&::-webkit-scrollbar]:hidden' : 'bg-(--bg-subtle)'}`}>
-        {/* On its own (a new tab) the form fills the page. In the detail page's stage it sits in the middle of the page, not at the top; auto margins
+        {/* In a see-through frame the form sits in the middle of the page, not at the top: auto margins
             centre it, the padding keeps a tall form off the edges, and a form taller than the stage scrolls (without a scrollbar drawn over the page). */}
         {seeThrough ? <div className="my-auto w-full shrink-0 py-6 md:py-8">{shell}</div> : shell}
       </div>

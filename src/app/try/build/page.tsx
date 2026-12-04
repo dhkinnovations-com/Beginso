@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useBuilderUndoShortcuts } from '@/components/form-builder/useBuilderUndoShortcuts';
 import { SimpleCanvas } from '@/components/guest/SimpleCanvas';
-import { DesignDrawer } from '@/components/guest/DesignDrawer';
+import { DesignDrawer, DesignPanel } from '@/components/guest/DesignDrawer';
+import { GuestPreviewFrame } from '@/components/guest/GuestPreviewFrame';
+import { SegmentedRadio } from '@/components/ui/SegmentedRadio';
+import { useNarrow } from '@/hooks/useNarrow';
 import { GuestHeader, type SaveStatus } from '@/components/guest/GuestHeader';
 import { GuestPreviewOverlay } from '@/components/guest/GuestPreviewOverlay';
 import { CLAIM_PATH, GuestAccountModal } from '@/components/guest/GuestAccountModal';
@@ -17,7 +20,7 @@ import { trackFunnel } from '@/lib/guest/funnel';
 import type { Form } from '@/types/form';
 
 // The logged-out editor: the same store and Build components as /forms/[id]/edit, saving to this browser
-// (lib/guest/guestDraft) instead of PATCH /api/forms/:id. One header; Build | Design; Preview opens an overlay;
+// (lib/guest/guestDraft) instead of PATCH /api/forms/:id. Design on the left, questions or the live form beside it; Preview opens an overlay;
 // Publish opens the one account modal.
 export default function GuestBuilderPage() {
   const router = useRouter();
@@ -26,6 +29,8 @@ export default function GuestBuilderPage() {
 
   const [ready, setReady] = useState(false);
   const [designOpen, setDesignOpen] = useState(false);
+  const [view, setView] = useState('edit');
+  const narrow = useNarrow();
   const [previewing, setPreviewing] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [saved, setSaved] = useState<SaveStatus>('saved');
@@ -126,13 +131,28 @@ export default function GuestBuilderPage() {
     <main className="flex h-dvh flex-col bg-(--bg-subtle)">
       <GuestHeader title={formTitle} onTitle={setTitle} status={saved} onReload={() => window.location.reload()} onDesign={() => setDesignOpen(true)} onPreview={() => setPreviewing(true)} onSave={save} />
 
-      {/* Simple mode: the form is the editor. One centred canvas and one scrollbar; no field palette, no pages column. Design
-          opens as a drawer. */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <SimpleCanvas setTitle={setTitle} />
+      {/* Simple mode: the form is the editor, with no field palette or pages column. */}
+      <div className="flex min-h-0 flex-1">
+        <aside aria-label="Design" className="hidden w-80 shrink-0 overflow-y-auto border-r border-(--border-default) bg-(--surface-card) p-4 lg:block">
+          <DesignPanel onLook={() => setView('live')} />
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex shrink-0 justify-center py-2">
+            <SegmentedRadio ariaLabel="What to show" value={view} onChange={setView} options={[{ id: 'edit', label: 'Edit questions' }, { id: 'live', label: 'Live form' }]} />
+          </div>
+          {view === 'edit' ? (
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <SimpleCanvas setTitle={setTitle} />
+            </div>
+          ) : (
+            <div className="min-h-0 flex-1 px-3 pb-3">
+              <GuestPreviewFrame schema={schema} fill device={narrow ? 'mobile' : 'desktop'} title="Live form" />
+            </div>
+          )}
+        </div>
       </div>
 
-      <DesignDrawer isOpen={designOpen} onClose={() => setDesignOpen(false)} />
+      <DesignDrawer isOpen={designOpen} onClose={() => setDesignOpen(false)} onLook={() => setView('live')} />
       {previewing && <GuestPreviewOverlay schema={schema} onClose={() => setPreviewing(false)} />}
       <GuestAccountModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} />
     </main>

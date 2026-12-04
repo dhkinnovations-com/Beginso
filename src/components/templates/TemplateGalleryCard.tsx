@@ -13,7 +13,7 @@ import { groupLabel, useTemplateHref, type GalleryCard } from '@/lib/templateGal
 // Every card is the same height: the picture has one shape and the description is cut to two lines.
 
 /** True once the element is within a screen's height of the viewport (always true where IntersectionObserver is missing). */
-function useNearViewport<T extends HTMLElement>(): [React.RefObject<T | null>, boolean] {
+export function useNearViewport<T extends HTMLElement>(): [React.RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   // Without IntersectionObserver (an old browser, the server) there is nothing to wait for. On the server the picture is a placeholder either way
   // (the full list is not loaded there), so the first paint is the same.

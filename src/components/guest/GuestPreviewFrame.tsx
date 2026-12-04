@@ -63,6 +63,7 @@ export function GuestPreviewFrame({ schema, height = 720, fill = false, device =
         className="block origin-top-left border-0 bg-white"
         style={{
           width: frameWidth,
+          maxWidth: mobile ? '100%' : undefined,
           height: frameHeight,
           transform: `scale(${scale})`,
           marginInline: mobile ? 'auto' : undefined,

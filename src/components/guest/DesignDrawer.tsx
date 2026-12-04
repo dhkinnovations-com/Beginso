@@ -1,21 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { Tabs } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/Toast';
 import { ImageUploadZone } from '@/components/form-builder/BrandingPanel';
+import { LookCard } from '@/components/form-builder/LooksDialog';
+import { useFormLooks } from '@/hooks/useFormLooks';
+import { currentLook, sameLook, snapshotStyle, styleUpdates, visibleLooks, type GalleryStyle } from '@/lib/formStyles';
 import { useBuilderStore } from '@/store/builderStore';
 import { useNarrow } from '@/hooks/useNarrow';
 import { FORM_FONT_OPTIONS } from '@/lib/formTheme';
-import { LAYOUT_LOOKS, LAYOUT_PRESETS, lookBranding, normaliseLayout } from '@/lib/layoutPresets';
+import { normaliseLayout } from '@/lib/layoutPresets';
 import { putImage, type ImageKey } from '@/lib/guest/guestDraft';
 import { trackFunnel } from '@/lib/guest/funnel';
 import { cn } from '@/lib/utils';
-import type { ButtonRadius, ButtonStyle, FormFont, LayoutPreset } from '@/types/form';
+import type { ButtonRadius, ButtonStyle, FormBranding, FormFont, LayoutPreset } from '@/types/form';
 
 const PRESET_COLORS = ['#1D4ED8', '#0F172A', '#16A34A', '#DC2626', '#9333EA'];
 const HEX = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
@@ -49,21 +53,53 @@ function Group({ title, first, children }: { title: string; first?: boolean; chi
   );
 }
 
-// Everything a guest can change about how the form looks. Used in the right-hand panel on wide screens and in a
-// bottom sheet on a phone. Every control writes the same branding/settings fields the full builder uses.
-export function DesignControls({ onDone }: { onDone?: () => void }) {
+/** The ready-made Looks of the form builder, newest first. One click wears a Look; Undo puts the previous one back. */
+function LooksList({ onLook }: { onLook?: () => void }) {
+  const looks = visibleLooks(useFormLooks()).reverse();
+  const branding = useBuilderStore((s) => s.branding);
+  const layout = normaliseLayout(useBuilderStore((s) => s.settings.layout));
+  const [before, setBefore] = useState<{ name: string; layout: LayoutPreset; branding: Partial<FormBranding> } | null>(null);
+  const { setBranding, setSettings } = useBuilderStore.getState();
+  const worn = snapshotStyle(layout, branding);
+
+  const use = (look: GalleryStyle) => {
+    setBefore({ name: look.name, layout, branding: currentLook(branding) });
+    setSettings({ layout: look.layout });
+    setBranding(styleUpdates(look, branding));
+    trackFunnel('guest_look_chosen', { layout: look.layout });
+    onLook?.();
+  };
+  const undo = () => {
+    setSettings({ layout: before!.layout });
+    setBranding(before!.branding);
+    setBefore(null);
+    onLook?.();
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {before && (
+        <p role="status" className="flex items-center justify-between gap-2 rounded-lg bg-(--bg-subtle) px-3 py-1 bg-body-sm text-(--text-secondary)">
+          Using {before.name}
+          <Button size="small" variant="ghost" onClick={undo}>Undo</Button>
+        </p>
+      )}
+      <ul className="flex flex-col gap-3">
+        {looks.map((g) => (
+          <LookCard key={g.id} name={g.name} note={g.note} look={g} selected={sameLook(worn, snapshotStyle(g.layout, g.branding))} onUse={() => use(g)} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// The small changes on top of a Look. Every control writes the same branding fields the full builder uses.
+function CustomiseControls() {
   const { toast } = useToast();
   const branding = useBuilderStore((s) => s.branding);
-  const settings = useBuilderStore((s) => s.settings);
-  const { setBranding, setSettings } = useBuilderStore.getState();
-  const current = normaliseLayout(settings.layout);
+  const { setBranding } = useBuilderStore.getState();
   const primary = branding.primaryColor ?? '#1D4ED8';
 
-  const pick = (id: LayoutPreset) => {
-    setSettings({ layout: id });
-    setBranding(lookBranding(id, branding, true)); // a theme is layout + colour + font together
-    trackFunnel('guest_look_chosen', { layout: id });
-  };
   const upload = (key: ImageKey) => async (file: File) => {
     const r = await putImage(key, file);
     if ('error' in r) toast(r.error, 'error');
@@ -72,32 +108,7 @@ export function DesignControls({ onDone }: { onDone?: () => void }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Group title="Theme" first>
-        <div className="grid grid-cols-3 gap-2">
-          {LAYOUT_PRESETS.map((p) => {
-            const look = LAYOUT_LOOKS[p.id];
-            const selected = current === p.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={selected}
-                aria-label={`${p.name}: ${p.tagline}`}
-                title={p.tagline}
-                onClick={() => pick(p.id)}
-                className={cn('flex flex-col items-center gap-1.5 rounded-lg border-2 p-2', selected ? 'border-(--border-focus)' : 'border-(--border-default) hover:border-(--border-strong)')}
-              >
-                <span className="flex h-9 w-full items-center justify-center rounded-md text-white" style={{ backgroundColor: look.color, fontFamily: FORM_FONT_OPTIONS.find((f) => f.value === look.font)?.stack }}>
-                  {selected ? <Check size={16} aria-hidden="true" /> : <span className="font-bold">Aa</span>}
-                </span>
-                <span className="bg-caption font-medium text-(--text-primary)">{p.name.split(' ')[0]}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Group>
-
-      <Group title="Primary colour">
+      <Group title="Primary colour" first>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Preset colours">
           {PRESET_COLORS.map((c) => {
             const on = primary.toLowerCase() === c.toLowerCase();
@@ -140,18 +151,38 @@ export function DesignControls({ onDone }: { onDone?: () => void }) {
       <Group title="Cover image (optional)">
         <ImageUploadZone label="Cover image" aspect="banner" compact imageUrl={branding.coverImageUrl} onUpload={upload('coverImageUrl')} onRemove={() => setBranding({ coverImageUrl: undefined })} />
       </Group>
-
-      {onDone && <Button onClick={onDone} className="self-start">Done</Button>}
     </div>
   );
 }
 
-// Below the wide layout the same controls open as a bottom sheet from the header's Design button.
-export function DesignDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+const TABS = [
+  { id: 'looks', label: 'Looks' },
+  { id: 'custom', label: 'Customise' },
+];
+
+/** Everything a guest can change about how the form looks: the left panel on a wide screen, a drawer below that. */
+export function DesignPanel({ onLook }: { onLook?: () => void }) {
+  const [tab, setTab] = useState('looks');
+  const panelId = useId();
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs tabs={TABS} activeId={tab} onChange={setTab} ariaLabel="Design" panelId={panelId} />
+      <div role="tabpanel" id={panelId} aria-labelledby={`tab-${tab}`}>
+        {tab === 'looks' ? <LooksList onLook={onLook} /> : <CustomiseControls />}
+      </div>
+    </div>
+  );
+}
+
+// Below the wide layout there is no room for the left panel, so the same panel opens from the header's Design button.
+export function DesignDrawer({ isOpen, onClose, onLook }: { isOpen: boolean; onClose: () => void; onLook?: () => void }) {
   const narrow = useNarrow();
   return (
     <Drawer isOpen={isOpen} onClose={onClose} title="Design" description="Choose how this form looks to people who fill it in." placement={narrow ? 'bottom' : 'right'}>
-      <DesignControls onDone={onClose} />
+      <div className="flex flex-col gap-5">
+        <DesignPanel onLook={onLook} />
+        <Button onClick={onClose} className="self-start">Done</Button>
+      </div>
     </Drawer>
   );
 }

@@ -12,7 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/ui/Toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/components/templates/TemplateCard', () => ({ TemplateCard: ({ template }: { template: { name: string } }) => <div>{template.name}</div> }));
-vi.mock('@/components/templates/TemplatePreviewModal', () => ({ TemplatePreviewModal: () => null }));
+vi.mock('@/components/preview/TemplateFullPreview', () => ({ TemplateFullPreview: () => null }));
 
 const mockTemplates = vi.fn();
 vi.mock('@/services/templates', () => ({ templatesService: { getTemplates: (...a: unknown[]) => mockTemplates(...a) } }));

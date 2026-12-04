@@ -29,6 +29,17 @@ describe('ForgotPasswordPage', () => {
     expect(await screen.findByText('A password-reset link is on its way to ann@example.com.')).toBeInTheDocument();
   });
 
+  it('once sent, makes Back to login the button above Try another email, which brings the form back', async () => {
+    mockRequest.mockResolvedValueOnce(undefined);
+    await submit('ann@example.com');
+    const back = await screen.findByRole('link', { name: 'Back to login' });
+    const again = screen.getByRole('button', { name: 'Try another email' });
+    expect(back).toHaveClass('bg-btn-primary');
+    expect(back.compareDocumentPosition(again)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await userEvent.click(again);
+    expect(screen.getByRole('button', { name: 'Send reset link' })).toBeInTheDocument();
+  });
+
   it('shows the backend message and a sign-up link when no account uses the address, and never claims a link was sent', async () => {
     mockRequest.mockRejectedValueOnce(apiError(404, "We couldn't find a Beginso account with that email.", 'ACCOUNT_NOT_FOUND'));
     await submit('nobody@example.com');

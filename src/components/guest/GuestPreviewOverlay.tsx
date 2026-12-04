@@ -1,54 +1,43 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Monitor, Smartphone, X } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
-import { useNarrow } from '@/hooks/useNarrow';
-import { cn } from '@/lib/utils';
+import { FormPageWash } from '@/components/preview/FormPageWash';
+import { PreviewBar } from '@/components/preview/PreviewBar';
+import { DeviceScreen } from '@/components/preview/PreviewFrame';
+import type { PreviewDevice } from '@/components/preview/DeviceToggle';
 import type { PublicFormSchema } from '@/types/publicForm';
-import { GuestPreviewFrame } from './GuestPreviewFrame';
 
-// Full-screen preview of the form as a respondent sees it. Esc or the close button returns to editing.
+// Full-screen preview of a draft form, drawn like the form editor's preview. The form is the real respondent renderer (/try/preview) in a
+// see-through frame; the draft is posted to it, so nothing about it touches the server. Esc or the X returns to editing.
 export function GuestPreviewOverlay({ schema, onClose }: { schema: PublicFormSchema; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const narrow = useNarrow();
-  const [chosen, setChosen] = useState<'desktop' | 'mobile' | null>(null);
-  const device = chosen ?? (narrow ? 'mobile' : 'desktop'); // a phone starts on the phone view
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [device, setDevice] = useState<PreviewDevice>('desktop');
   useFocusTrap(true, onClose, ref);
+
+  const send = useCallback(() => {
+    frameRef.current?.contentWindow?.postMessage({ type: 'beginso-guest-schema', schema }, window.location.origin);
+  }, [schema]);
+  useEffect(() => {
+    send();
+    const onReady = (e: MessageEvent) => {
+      if (e.source === frameRef.current?.contentWindow && e.data?.type === 'beginso-guest-preview-ready') send();
+    };
+    window.addEventListener('message', onReady);
+    return () => window.removeEventListener('message', onReady);
+  }, [send]);
+
   if (typeof document === 'undefined') return null;
-
-  const options = [
-    { id: 'desktop' as const, label: 'Desktop', icon: Monitor },
-    { id: 'mobile' as const, label: 'Mobile', icon: Smartphone },
-  ];
-
   return createPortal(
-    <div ref={ref} role="dialog" aria-modal="true" aria-label="Form preview" className="fixed inset-0 z-90 flex flex-col bg-(--bg-subtle)">
-      <header className="flex items-center justify-between gap-3 border-b border-(--border-default) bg-(--surface-card) px-4 py-2">
-        <p className="bg-body font-medium text-(--text-primary)">Preview</p>
-        <div className="flex gap-1" role="group" aria-label="Preview size">
-          {options.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={device === id}
-              onClick={() => setChosen(id)}
-              className={cn('inline-flex min-h-11 items-center gap-2 rounded-md px-3 bg-body-sm font-medium', device === id ? 'bg-(--accent-soft) text-(--accent-soft-text)' : 'text-(--text-secondary) hover:bg-(--surface-hover)')}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-        <Button variant="ghost" size="small" onClick={onClose} aria-label="Close preview" className="min-h-11 min-w-11">
-          <X size={18} />
-        </Button>
-      </header>
-      <div className="min-h-0 flex-1 p-2 sm:p-4">
-        <GuestPreviewFrame schema={schema} fill device={device} title="Your form, as people will see it" />
-      </div>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Form preview" className="fixed inset-0 z-90">
+      <FormPageWash branding={schema.branding} layout={schema.settings.layout} className="fixed inset-0">
+        <DeviceScreen device={device}>
+          <iframe ref={frameRef} title="Your form, as people will see it" src="/try/preview?embed=1&bg=0" onLoad={send} className="block size-full border-0 bg-transparent" />
+        </DeviceScreen>
+        <PreviewBar device={device} onDeviceChange={setDevice} onClose={onClose} />
+      </FormPageWash>
     </div>,
     document.body
   );

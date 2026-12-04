@@ -259,13 +259,8 @@ export function MapWidget({ metric, title, preview }: { metric: LocationMetric; 
     </div>
   );
 
-  const note = (
-    <p className="bg-caption text-(--text-muted)">
-      Places are approximate: they come from each person&apos;s internet connection.
-      {/* Google's map has no place of ours for the credit, so it is written here. */}
-      {GOOGLE_KEY && ' Location data: ipwho.is.'}
-    </p>
-  );
+  // Google's map has no place of ours for the credit, so it is written here.
+  const note = GOOGLE_KEY ? <p className="bg-caption text-(--text-muted)">Location data: ipwho.is.</p> : null;
 
   if (empty) {
     return (
