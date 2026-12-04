@@ -1,14 +1,12 @@
 /**
  * Feature: email logo
- * Tests: the mail logo the backend points at (APP_URL + /email/beginso-logo.png) is really there, is a PNG, and has the shape the
- * mail draws it at (168 x 46), so it stays sharp and undistorted.
+ * Tests: the mail logos the backend points at (/email/beginso-logo.png and -dark.png on the live site) are really there, are PNGs (Gmail and
+ * Outlook do not draw SVG), and have the shape the mail draws them at (168 x 46), so they stay sharp and undistorted.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, statSync } from 'node:fs';
 
-const FILE = 'public/email/beginso-logo.png';
-
-describe('public/email/beginso-logo.png', () => {
+describe.each(['public/email/beginso-logo.png', 'public/email/beginso-logo-dark.png'])('%s', (FILE) => {
   it('exists and is a real PNG', () => {
     expect(statSync(FILE).size).toBeGreaterThan(1000);
     const head = readFileSync(FILE).subarray(0, 8);

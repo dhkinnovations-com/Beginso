@@ -15,7 +15,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { TemplateCard } from '@/components/templates/TemplateCard';
-import { TemplatePreviewModal } from '@/components/templates/TemplatePreviewModal';
+import { TemplateFullPreview } from '@/components/preview/TemplateFullPreview';
 import { cn } from '@/lib/utils';
 import { CardGridSkeleton } from '@/components/ui/PageSkeletons';
 import type { Template } from '@/types/form';
@@ -249,12 +249,18 @@ export default function TemplatesPage({ scope = 'personal' }: TemplatesPageProps
         </>
       )}
 
-      <TemplatePreviewModal
-        template={previewing}
-        onClose={() => setPreviewing(null)}
-        onUse={(id) => useMutationHook.mutate(id)}
-        isLoading={previewing !== null && usingId === previewing._id}
-      />
+      {previewing && (
+        <TemplateFullPreview
+          template={previewing}
+          scope={scope}
+          onClose={() => setPreviewing(null)}
+          action={
+            <Button size="small" className="rounded-full!" isLoading={usingId === previewing._id} onClick={() => useMutationHook.mutate(previewing._id)}>
+              Use template
+            </Button>
+          }
+        />
+      )}
     </div>
   );
 }
