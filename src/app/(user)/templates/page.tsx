@@ -251,6 +251,7 @@ export default function TemplatesPage({ scope = 'personal' }: TemplatesPageProps
 
       {previewing && (
         <TemplateFullPreview
+          popup
           template={previewing}
           scope={scope}
           onClose={() => setPreviewing(null)}

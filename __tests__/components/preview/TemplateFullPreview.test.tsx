@@ -21,6 +21,18 @@ describe('TemplateFullPreview', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('as a popup card, closes on a click beside it and leaves the app theme alone', async () => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    const onClose = vi.fn();
+    render(<TemplateFullPreview popup template={template} onClose={onClose} />);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    await userEvent.click(screen.getByRole('radio', { name: 'Mobile' }));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('dialog'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    document.documentElement.removeAttribute('data-theme');
+  });
+
   it('closes with a link when it is a page of its own', () => {
     render(<TemplateFullPreview template={template} backHref="/discover-templates/peer-feedback" />);
     expect(screen.getByRole('link', { name: 'Close preview' })).toHaveAttribute('href', '/discover-templates/peer-feedback');
