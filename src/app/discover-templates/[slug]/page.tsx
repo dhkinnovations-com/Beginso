@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/Button';
 import { usePublicTemplates } from '@/hooks/usePublicTemplates';
 import { findTemplateBySlugOrId, renamedTo } from '@/lib/templateSlug';
 import { useAuth } from '@/hooks/useAuth';
-import { DeviceToggle, type PreviewDevice } from '@/components/preview/DeviceToggle';
+import type { PreviewDevice } from '@/components/preview/DeviceToggle';
+import { DeviceSwitch, FLOATING_BAR } from '@/components/preview/PreviewBar';
 import { TemplatePreviewFrame } from '@/components/templates/TemplatePreviewFrame';
 import { templateHref } from '@/lib/templateSlug';
 import { groupLabel } from '@/lib/templateGallery';
@@ -19,7 +20,6 @@ import { IconArt } from '@/components/forms/FormIcon';
 import { suggestFormIcon } from '@/lib/formIcons';
 import { LAYOUT_PRESETS, normaliseLayout } from '@/lib/layoutPresets';
 import { templateToPreviewSchema } from '@/lib/templatePreview';
-import { brandWashStyle } from '@/lib/formTheme';
 
 // Split, not stacked: the details (what it's for, what is inside, "Use this template") on the left, a real
 // device-switchable preview on the right, both on screen together. The preview is a same-origin <iframe> of the
@@ -77,8 +77,8 @@ export default function TemplateDetailPage() {
   const pageCount = template.pages?.length ?? 1;
   const SHOWN = 8;
   const fullPreview = `/discover-templates/${slug}/preview`;
-  // The form's own page (the colour, gradient or picture the template chose), drawn over the whole preview stage
-  const pageStyle = brandWashStyle(templateToPreviewSchema(template).branding);
+  // The form's own page (the colour, gradient or picture the template chose), drawn over the whole preview box
+  const preview = templateToPreviewSchema(template);
 
   return (
     <main className="min-h-screen bg-(--bg-page)">
@@ -185,12 +185,13 @@ export default function TemplateDetailPage() {
             {/* The real preview, switchable between what a phone, a tablet and a desktop visitor actually see. It fills the box, so the
                 form's own page background covers all of it. */}
             <div className="flex min-w-0 flex-1 flex-col md:h-full md:w-2/3">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <DeviceToggle device={device} onChange={setDevice} />
-                <p className="bg-caption text-(--text-muted)">Try it: nothing you type is saved or sent.</p>
-              </div>
+              <p className="mb-3 bg-caption text-(--text-muted)">Try it: nothing you type is saved or sent.</p>
               <div className="h-112 min-h-0 flex-1 md:h-auto">
-                <TemplatePreviewFrame slug={slug} device={device} title={`${template.name} preview`} pageStyle={pageStyle} />
+                <TemplatePreviewFrame slug={slug} device={device} title={`${template.name} preview`} branding={preview.branding} layout={preview.settings.layout}>
+                  <div className={FLOATING_BAR}>
+                    <DeviceSwitch device={device} onChange={setDevice} />
+                  </div>
+                </TemplatePreviewFrame>
               </div>
             </div>
           </div>

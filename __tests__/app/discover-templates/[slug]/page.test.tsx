@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({ useParams: () => ({ slug: routeSlug }), useR
 vi.mock('@/components/landing/Navbar', () => ({ default: () => null }));
 vi.mock('@/components/landing/Footer', () => ({ default: () => null }));
 vi.mock('@/components/templates/TemplatePreviewFrame', () => ({
-  TemplatePreviewFrame: ({ slug, device }: { slug: string; device: string }) => <div>preview of {slug} at {device}</div>,
+  TemplatePreviewFrame: ({ slug, device, children }: { slug: string; device: string; children?: React.ReactNode }) => <div>preview of {slug} at {device}{children}</div>,
 }));
 
 const mockTemplates = vi.fn();
@@ -68,14 +68,14 @@ describe('TemplateDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Job Application', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Collect CVs')).toBeInTheDocument();
     expect(screen.getByText('2 questions')).toBeInTheDocument();
-    expect(screen.getByText('preview of job-application at desktop')).toBeInTheDocument();
+    expect(screen.getByText(/preview of job-application at desktop/)).toBeInTheDocument();
   });
 
   it('switches the preview device on click', async () => {
     mockTemplates.mockReturnValue({ data: [tpl()], isLoading: false });
     render(<TemplateDetailPage />);
-    await userEvent.click(screen.getByRole('tab', { name: 'Mobile' }));
-    expect(screen.getByText('preview of job-application at mobile')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'Mobile' }));
+    expect(screen.getByText(/preview of job-application at mobile/)).toBeInTheDocument();
   });
 
   it('sends a logged-out visitor to sign up first, carrying the template along in `next`', () => {

@@ -54,14 +54,17 @@ export function DeviceScreen({ device, fit = 1, children }: { device: PreviewDev
 // form's background over the whole screen. It also holds the only loading placeholder: the frame's own document stays blank
 // until it has the form, so one placeholder is seen from the click to the form, not one for each step on the way.
 export interface PreviewFrameProps {
-  formId: string;
+  /** A saved form's preview. Give this or `src`. */
+  formId?: string;
+  /** Another same-origin preview document (a template's); it posts 'beginso-preview-drawn' when it has the form. */
+  src?: string;
   device: PreviewDevice;
   /** Overrides the form's saved layout — used by the layout gallery to preview a preset before Use. */
   layout?: string;
   title: string;
 }
 
-export function PreviewFrame({ formId, device, layout, title }: PreviewFrameProps) {
+export function PreviewFrame({ formId, src, device, layout, title }: PreviewFrameProps) {
   const params = new URLSearchParams({ embed: '1', bg: '0' });
   if (layout) params.set('layout', layout);
 
@@ -84,7 +87,7 @@ export function PreviewFrame({ formId, device, layout, title }: PreviewFrameProp
       <iframe
         ref={frameRef}
         title={title}
-        src={`/forms/${formId}/preview?${params.toString()}`}
+        src={src ?? `/forms/${formId}/preview?${params.toString()}`}
         className={bx('block size-full border-0 bg-transparent transition-opacity duration-300', drawn ? 'opacity-100' : 'opacity-0')}
       />
       {!drawn && (

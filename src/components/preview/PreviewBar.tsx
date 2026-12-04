@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Eye, Monitor, Smartphone, Tablet, X } from 'lucide-react';
 import { SegmentedRadio } from '@/components/ui/SegmentedRadio';
@@ -10,7 +11,11 @@ import type { PreviewDevice } from './DeviceToggle';
 export interface PreviewBarProps {
   device: PreviewDevice;
   onDeviceChange: (device: PreviewDevice) => void;
-  backHref: string;
+  /** Where the X goes. Without it the X is a button that calls `onClose`. */
+  backHref?: string;
+  onClose?: () => void;
+  /** One more control before the X (a template's "Use template"). */
+  action?: ReactNode;
   /** The form on screen includes changes that are not saved yet. */
   unsaved?: boolean;
 }
@@ -32,7 +37,12 @@ export function DeviceSwitch({ device, onChange }: { device: PreviewDevice; onCh
   return <SegmentedRadio ariaLabel="Preview device" value={device} options={DEVICES} onChange={(id) => onChange(id as PreviewDevice)} iconOnlyBelow="all" className="rounded-full! [&>button]:rounded-full!" />;
 }
 
-export function PreviewBar({ device, onDeviceChange, backHref, unsaved = false }: PreviewBarProps) {
+export function PreviewBar({ device, onDeviceChange, backHref, onClose, action, unsaved = false }: PreviewBarProps) {
+  const close = {
+    'aria-label': 'Close preview',
+    title: 'Close preview',
+    className: 'flex size-11 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--surface-hover) hover:text-(--text-primary) md:size-9',
+  };
   return (
     <>
       <div className={`${FLOATING} left-3`}>
@@ -50,14 +60,16 @@ export function PreviewBar({ device, onDeviceChange, backHref, unsaved = false }
         <div className="hidden md:flex">
           <DeviceSwitch device={device} onChange={onDeviceChange} />
         </div>
-        <Link
-          href={backHref}
-          aria-label="Close preview"
-          title="Close preview"
-          className="flex size-11 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--surface-hover) hover:text-(--text-primary) md:size-9"
-        >
-          <X size={18} aria-hidden="true" />
-        </Link>
+        {action}
+        {backHref ? (
+          <Link href={backHref} {...close}>
+            <X size={18} aria-hidden="true" />
+          </Link>
+        ) : (
+          <button type="button" onClick={onClose} {...close}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
       </div>
     </>
   );

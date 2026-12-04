@@ -17,14 +17,14 @@ test('the template page shows the details and a preview whose page fills the who
   await expect(page.getByRole('link', { name: /Open full preview/ })).toHaveAttribute('href', '/discover-templates/volunteer-signup/preview');
 
   const frame = page.frameLocator('iframe[title="Volunteer Signup preview"]');
-  const stage = page.locator('iframe[title="Volunteer Signup preview"]').locator('xpath=ancestor::div[contains(@class,"overflow-hidden")][1]');
+  const stage = page.locator('iframe[title="Volunteer Signup preview"]').locator('xpath=ancestor::*[@data-form-page][1]');
   await expect(frame.locator('label').first()).toBeVisible({ timeout: 60000 });
 
   const cardWidth: Record<string, number> = {};
   for (const device of ['Desktop', 'Tablet', 'Mobile']) {
-    await page.getByRole('tab', { name: device }).click();
+    await page.getByRole('radio', { name: device }).click();
     await expect(frame.locator('label').first()).toBeVisible({ timeout: 30000 });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1000);
     cardWidth[device] = (await frame.locator('.form-card').first().boundingBox())!.width;
     if (D) await page.screenshot({ path: `${D}template-${device.toLowerCase()}.png` });
     // the stage is painted with the form's page (a gradient image) from edge to edge, and the iframe on it is see-through
@@ -60,9 +60,9 @@ test('a form taller than the preview keeps its margin above it and scrolls, with
   const frame = page.frameLocator('iframe[title="Long Survey preview"]');
   await expect(frame.locator('label').first()).toBeVisible({ timeout: 60000 });
   // on a phone the 14 questions are one long column, taller than the preview (on a desktop, drawn at 1280 and scaled, they fit)
-  await page.getByRole('tab', { name: 'Mobile' }).click();
+  await page.getByRole('radio', { name: 'Mobile' }).click();
   await expect(frame.locator('label').first()).toBeVisible({ timeout: 30000 });
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1000);
   if (D) await page.screenshot({ path: `${D}template-tall.png` });
 
   const card = (await frame.locator('.form-card').first().boundingBox())!;
@@ -74,13 +74,15 @@ test('a form taller than the preview keeps its margin above it and scrolls, with
   expect(scroller.wide, 'and draws no scrollbar').toBe(0);
 });
 
-test('the full preview opened on its own fills the whole window with the form\'s page', async ({ page }) => {
+test('the full preview opened on its own looks like the editor preview: page over the window, three devices, a way back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/discover-templates/volunteer-signup/preview');
-  await expect(page.locator('label').first()).toBeVisible({ timeout: 60000 });
-  const page_ = await page.locator('.bg-form-type').first().evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { bottom: r.bottom, height: window.innerHeight };
-  });
-  expect(page_.bottom, 'the green page reaches the bottom of the window, with no grey below it').toBeGreaterThanOrEqual(page_.height - 1);
+  await expect(page.frameLocator('iframe[title="Volunteer Signup form"]').locator('label').first()).toBeVisible({ timeout: 60000 });
+  const wash = await page.locator('[data-form-page]').boundingBox();
+  expect(wash!.height, 'the page reaches the bottom of the window').toBeGreaterThanOrEqual(899);
+  expect(wash!.width).toBeGreaterThanOrEqual(1439);
+  await page.getByRole('radio', { name: 'Mobile' }).click();
+  await page.waitForTimeout(1000);
+  expect((await page.locator('[data-device="mobile"]').boundingBox())!.width).toBeLessThan(420);
+  await expect(page.getByRole('link', { name: 'Close preview' })).toHaveAttribute('href', '/discover-templates/volunteer-signup');
 });
