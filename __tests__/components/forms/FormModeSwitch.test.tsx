@@ -22,6 +22,11 @@ describe('FormModeSwitch', () => {
     expect(screen.getByRole('button', { name: 'Insights' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('offers Responses first, then Insights', () => {
+    render(<FormModeSwitch formId="f1" ws={null} />);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Responses', 'Insights']);
+  });
+
   it('goes to the other page, and keeps the workspace in the address', async () => {
     render(<FormModeSwitch formId="f1" ws="acme" />);
     await userEvent.click(screen.getByRole('button', { name: 'Insights' }));
