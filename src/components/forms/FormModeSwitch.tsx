@@ -4,12 +4,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Segmented } from '@/components/ui/Segmented';
 
 const MODES = [
-  { id: 'insights', label: 'Insights' },
   { id: 'inbox', label: 'Responses' },
+  { id: 'insights', label: 'Insights' },
 ];
 
 /**
- * The Insights / Responses switch of a form's data pages: the first control of the header's second row on both pages. (Insights is the
+ * The Responses / Insights switch of a form's data pages: the first control of the header's second row on both pages. (Insights is the
  * page of charts and graphs; it carries the same name as the sidebar's Insights and the address /insights.)
  */
 export function FormModeSwitch({ formId, ws }: { formId: string; ws: string | null }) {

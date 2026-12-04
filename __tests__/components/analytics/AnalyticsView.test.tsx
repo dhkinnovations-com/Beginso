@@ -25,12 +25,18 @@ const mockGetOverview = vi.fn();
 const mockGetTrends = vi.fn();
 const mockGetQuestions = vi.fn();
 const mockGetFormsSummary = vi.fn();
+const mockGetLocations = vi.fn();
+// The Home map widget itself is tested on its own (it needs a real browser for Leaflet).
+vi.mock('@/components/dashboard-grid/MapWidget', () => ({
+  MapWidget: ({ metric }: { metric: { label: string; located: number; total: number } }) => <div>{`${metric.label}: ${metric.located} of ${metric.total}`}</div>,
+}));
 vi.mock('@/services/analytics', () => ({
   analyticsService: {
     getOverview: (...args: unknown[]) => mockGetOverview(...args),
     getTrends: (...args: unknown[]) => mockGetTrends(...args),
     getQuestions: (...args: unknown[]) => mockGetQuestions(...args),
     getFormsSummary: (...args: unknown[]) => mockGetFormsSummary(...args),
+    getLocations: (...args: unknown[]) => mockGetLocations(...args),
   },
 }));
 
@@ -75,6 +81,7 @@ describe('AnalyticsView', () => {
     mockGetTrends.mockReset().mockResolvedValue(trends);
     mockGetQuestions.mockReset().mockResolvedValue(questions);
     mockGetFormsSummary.mockReset().mockResolvedValue(formsSummary);
+    mockGetLocations.mockReset().mockResolvedValue({ locations: [{ country: 'IN', region: null, city: 'Mumbai', lat: 19, lng: 72, count: 3 }], totalResponses: 4 });
   });
 
   it('renders the Auto-Dashboard branch (stat cards, trend, status, questions) when formId is set', async () => {
@@ -148,5 +155,34 @@ describe('AnalyticsView', () => {
     renderView('form-1');
 
     expect(await screen.findByText('No responses yet')).toBeInTheDocument();
+  });
+});
+
+describe('AnalyticsView: where responses come from', () => {
+  beforeEach(() => {
+    search = '';
+    mockGetFormById.mockReset().mockResolvedValue(form);
+    mockGetOverview.mockReset().mockResolvedValue(overview);
+    mockGetTrends.mockReset().mockResolvedValue(trends);
+    mockGetQuestions.mockReset().mockResolvedValue(questions);
+    mockGetFormsSummary.mockReset().mockResolvedValue(formsSummary);
+    mockGetLocations.mockReset().mockResolvedValue({ locations: [{ country: 'IN', region: null, city: 'Mumbai', lat: 19, lng: 72, count: 3 }], totalResponses: 4 });
+  });
+
+  it('shows the Home map for this form only', async () => {
+    renderView('form-1');
+    expect(await screen.findByText('Where responses come from: 3 of 4')).toBeInTheDocument();
+    expect(mockGetLocations.mock.calls[0][0]).toMatchObject({ formId: 'form-1' });
+  });
+
+  it('shows no map when the server has no locations route, and never asks on the all-forms page', async () => {
+    mockGetLocations.mockReset().mockRejectedValue(new Error('404'));
+    renderView('form-1');
+    await waitFor(() => expect(mockGetLocations).toHaveBeenCalled());
+    expect(screen.queryByText(/Where responses come from/)).not.toBeInTheDocument();
+    mockGetLocations.mockClear();
+    renderView();
+    await waitFor(() => expect(mockGetFormsSummary).toHaveBeenCalled());
+    expect(mockGetLocations).not.toHaveBeenCalled();
   });
 });
