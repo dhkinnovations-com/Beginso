@@ -7,6 +7,7 @@ import { FormUnavailable } from '@/components/public-form/FormUnavailable';
 import { RetryButton } from '@/components/public-form/RetryButton';
 import { isPastCloseDate } from '@/lib/formAvailability';
 import { UNAVAILABLE_COPY } from '@/lib/formUnavailable';
+import { SHARE_IMAGE } from '@/lib/brand';
 import { AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -34,6 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: schema?.title ?? 'Form',
       description,
+      siteName: 'Beginso',
+      images: [SHARE_IMAGE],
     },
   };
 }

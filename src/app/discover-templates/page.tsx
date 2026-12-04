@@ -4,6 +4,7 @@ import Footer from '@/components/landing/Footer';
 import { DiscoverTemplates, GalleryIntro } from '@/components/templates/DiscoverTemplates';
 import { DISCOVER_DESCRIPTION, DISCOVER_TITLE, cleanQuery } from '@/lib/templateGallery';
 import { publicOrigin } from '@/lib/publicFormUrl';
+import { SHARE_IMAGE } from '@/lib/brand';
 import { fetchGallery } from '@/services/templateGalleryServer';
 
 export function generateMetadata(): Metadata {
@@ -13,7 +14,7 @@ export function generateMetadata(): Metadata {
     title: DISCOVER_TITLE,
     description: DISCOVER_DESCRIPTION,
     alternates: { canonical: '/discover-templates' },
-    openGraph: { type: 'website', siteName: 'Beginso', url: '/discover-templates', title: DISCOVER_TITLE, description: DISCOVER_DESCRIPTION },
+    openGraph: { type: 'website', siteName: 'Beginso', url: '/discover-templates', title: DISCOVER_TITLE, description: DISCOVER_DESCRIPTION, images: [SHARE_IMAGE] },
     twitter: { card: 'summary_large_image', title: DISCOVER_TITLE, description: DISCOVER_DESCRIPTION },
   };
 }
